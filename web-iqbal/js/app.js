@@ -61,7 +61,7 @@ const IKON = {
 };
 
 // Mode gelap: ikuti sistem, kecuali pengguna memilih sendiri (disimpan di localStorage).
-const temaAktif = () => document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const temaAktif = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'); // bawaan terang, gelap hanya lewat tombol
 function gantiTema() {
   const baru = temaAktif() === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = baru;

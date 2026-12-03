@@ -1,6 +1,6 @@
 /* ==========================================================================
    Seleksi Bhayangkara (prototipe): tampilan
-   Token warna di :root, mode gelap lewat prefers-color-scheme atau data-theme.
+   Token warna di :root. Bawaan selalu terang; mode gelap hanya lewat tombol (data-theme="dark").
    Palet navy + emas mengikuti rancangan dashboard penerimaan.
    ========================================================================== */
 
@@ -38,38 +38,6 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --latar: #0b1220;
-    --latar-2: #101a2d;
-    --permukaan: #131e33;
-    --permukaan-2: #18253f;
-    --tinta: #e6ecf7;
-    --redup: #9aa7bd;
-    --garis: #22324f;
-    --garis-kuat: #304468;
-    --merek: #e2c06a;
-    --merek-terang: #f0d38a;
-    --tautan: #8fb4f0;
-    --emas: #d6ae4a;
-    --emas-lembut: #29230f;
-    --emas-tinta: #ecca7a;
-    --kepala: #08142e;
-    --kepala-tinta: #eef2fa;
-    --tombol: #d6ae4a;
-    --tombol-hover: #e6c062;
-    --tombol-tinta: #10182b;
-    --hijau: #5ccf95; --hijau-latar: #10281c; --hijau-garis: #245439;
-    --kuning: #e8b941; --kuning-latar: #2b2410; --kuning-garis: #5a491b;
-    --merah: #f3837a; --merah-latar: #331717; --merah-garis: #6b2c26;
-    --ungu: #b4a6f2; --ungu-latar: #221d3f;
-    --grafik-biru: #5ea6e6;
-    --grafik-navy: #8fb4f0;
-    --bayang: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
-    --bayang-kuat: 0 10px 40px rgba(0, 0, 0, .55);
-    color-scheme: dark;
-  }
-}
 :root[data-theme="dark"] {
   --latar: #0b1220;
   --latar-2: #101a2d;
@@ -246,9 +214,6 @@ label.centang input { width: 18px; height: 18px; flex: none; margin-top: 3px; ac
 .tombol-merah { background: var(--merah); border-color: var(--merah); color: #fff; }
 .tombol-merah:hover { background: color-mix(in srgb, var(--merah) 85%, #000); border-color: color-mix(in srgb, var(--merah) 85%, #000); }
 :root[data-theme="dark"] .tombol-hijau, :root[data-theme="dark"] .tombol-merah { color: #0b1220; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tombol-hijau, :root:not([data-theme="light"]) .tombol-merah { color: #0b1220; }
-}
 
 /* ---------- Halaman masuk / daftar ---------- */
 
