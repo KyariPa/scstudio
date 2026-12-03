@@ -862,3 +862,11 @@ main.lebar { max-width: 1440px; }
   .contoh-kandidat li { grid-template-columns: auto 1fr; }
   .contoh-kandidat li span:last-child { grid-column: 1 / -1; }
 }
+
+/* Data contoh: ajakan demo di layar penyiapan admin dan daftar akun demo di halaman masuk (js/sampel.js). */
+.kotak-demo { margin-top: 20px; padding: 14px 16px; border-radius: var(--radius-kecil); background: var(--emas-lembut); border: 1px solid color-mix(in srgb, var(--emas) 40%, transparent); }
+.kotak-demo p { margin: 4px 0 10px; }
+.kotak-demo ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.kotak-demo li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kotak-demo li span { display: grid; font-size: .9rem; }
+.kotak-demo li small { color: var(--redup); font-size: .8rem; }

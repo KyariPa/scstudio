@@ -160,6 +160,7 @@ const RUTE = [
   [/^\/?$/, () => pergi(saya ? (saya.role === 'admin' ? '/admin' : '/beranda') : '/masuk')],
   [/^\/masuk$/, viewMasuk],
   [/^\/daftar$/, viewDaftar],
+  [/^\/demo$/, viewDemo], // js/sampel.js
   [/^\/beranda$/, jaga('pendaftar', viewBeranda)],
   [/^\/persetujuan$/, jaga('pendaftar', viewPersetujuan)],
   [/^\/psikotes\/(\d+)$/, jaga('pendaftar', viewPsikotes)],
@@ -258,7 +259,13 @@ async function viewMasuk() {
           <label>Email<input name="email" type="email" required autocomplete="email"></label>
           <label>Kata sandi<input name="sandi" type="password" minlength="8" required autocomplete="new-password"><span class="petunjuk">Minimal 8 karakter.</span></label>
           <button class="tombol tombol-penuh">Buat admin</button>
-        </form>`, true);
+        </form>
+        <div class="kotak-demo">
+          <b>Ingin melihat contohnya dulu?</b>
+          <p class="redup kecil">Buka dashboard yang sudah berisi pendaftar contoh di semua tahap. Bisa dihapus kapan saja di menu Pengaturan.</p>
+          <button type="button" class="tombol tombol-tipis tombol-penuh" id="bukaDemo">Buka demo berisi data contoh</button>
+        </div>`, true);
+    document.getElementById('bukaDemo').addEventListener('click', bukaDemo);
     document.getElementById('f').addEventListener('submit', async e => {
       e.preventDefault();
       const f = new FormData(e.target);
@@ -287,7 +294,9 @@ async function viewMasuk() {
         <label>Kata sandi<input name="sandi" type="password" required autocomplete="current-password"></label>
         <button class="tombol tombol-penuh">Masuk</button>
       </form>
-      <p class="redup auth-bawah">Punya kode undangan? <a href="#/daftar">Daftar di sini</a>.</p>`);
+      <p class="redup auth-bawah">Punya kode undangan? <a href="#/daftar">Daftar di sini</a>.</p>
+      ${await kotakAkunDemo()}`);
+  pasangAkunDemo(document.getElementById('f'));
   document.getElementById('f').addEventListener('submit', async e => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -1311,6 +1320,11 @@ async function viewPengaturan() {
         <button class="tombol">Simpan</button>
       </form>
     </section>
+    <section class="kartu">
+      <h2>Data contoh</h2>
+      <p class="redup">Isi browser ini dengan ${PENDAFTAR_SAMPEL.length} pendaftar contoh di semua tahap, untuk demo atau tutorial. Semua data lain di browser ini diganti; API key dan token tetap tersimpan. Akun demo memakai kata sandi <code>${SANDI_DEMO}</code>.</p>
+      <button class="tombol tombol-tipis" id="isiSampel">Isi ulang data contoh</button>
+    </section>
     <section class="kartu bahaya">
       <h2>Hapus semua data</h2>
       <p class="redup">Menghapus semua akun, kode, jawaban, screenshot, dan pengaturan di browser ini.</p>
@@ -1366,6 +1380,11 @@ async function viewPengaturan() {
     await simpan();
     const tutup = sibuk('Menghubungi Claude...');
     try { await AI.tesKoneksi(); toast('Koneksi berhasil.', 'sukses'); } catch (e) { toast(`Gagal: ${e.message}`, 'gagal'); } finally { tutup(); }
+  });
+  document.getElementById('isiSampel').addEventListener('click', async () => {
+    await simpan();
+    if (!confirm('Ganti SEMUA data di browser ini dengan data contoh?')) return;
+    await bukaDemo();
   });
   document.getElementById('reset').addEventListener('click', async () => {
     if (!confirm('Yakin hapus SEMUA data? Tindakan ini tidak bisa dibatalkan.')) return;
