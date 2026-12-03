@@ -4,13 +4,14 @@
 // (sebaran per Polres, wawancara elektronik, quality of hire) memakai data contoh dan selalu diberi label "ilustrasi".
 // Dimuat sebelum app.js; semua helper app.js (esc, tahap, statusCekIG, ...) baru dipakai saat fungsi dipanggil.
 
-let tabDasbor = 'ringkasan';
+// Tab pertama = daftar pendaftar, sesuai user guide (menu Pendaftar: ringkasan jumlah + tabel). Tab lain = dashboard.
+let tabDasbor = 'daftar';
 
 const TAB_DASBOR = [
+  ['daftar', 'Daftar Pendaftar'],
   ['ringkasan', 'Ringkasan Penerimaan'],
   ['karakter', 'Karakter & Analitik AI'],
   ['qoh', 'Quality of Hire'],
-  ['daftar', 'Daftar Pendaftar'],
 ];
 
 // 12 karakter dalam 4 kelompok, urut searah jarum jam dari atas pada grafik radar.
@@ -342,8 +343,17 @@ function tabDaftar({ users, apps, st, ig }) {
       <td data-label="Akhir">${lencana(a?.aiAkhir?.data?.status)}</td>
     </tr>`;
   }).join('');
-  if (!users.length) return '<div class="kartu keadaan-kosong"><p>Belum ada pendaftar. Bagikan kode undangan dari menu <a href="#/admin/kode">Kode Undangan</a>.</p></div>';
-  return `
+  const hitung = f => users.filter(u => f(apps[u.id])).length;
+  const jumlah = `
+    <div class="kpi-baris kpi-lima">
+      ${kartuKpi('Total pendaftar', angkaID(users.length), 'semua akun pendaftar', 'navy')}
+      ${kartuKpi('Menunggu keputusan', angkaID(hitung(menunggu)), 'sudah lengkap, belum diputuskan', 'emas')}
+      ${kartuKpi('Hijau · aman', angkaID(hitung(a => warnaAkhir(a) === 'hijau')), 'tidak ada temuan', 'hijau')}
+      ${kartuKpi('Kuning · perlu dicek', angkaID(hitung(a => warnaAkhir(a) === 'kuning')), 'perlu klarifikasi', 'kuning')}
+      ${kartuKpi('Merah · indikasi berat', angkaID(hitung(a => warnaAkhir(a) === 'merah')), 'pendalaman panitia', 'merah')}
+    </div>`;
+  if (!users.length) return `${jumlah}<div class="kartu keadaan-kosong"><p>Belum ada pendaftar. Bagikan kode undangan dari menu <a href="#/admin/kode">Kode Undangan</a>.</p></div>`;
+  return `${jumlah}
     <div class="baris-tombol cek-semua">
       <label class="saklar"><input type="checkbox" id="otoIG" ${st.apifyOtomatis ? 'checked' : ''}> Cek IG otomatis via Apify</label>
       ${belumIG.length ? `<button type="button" class="tombol" id="cekSemuaIG">Cek IG ${belumIG.length} pendaftar yang belum</button>` : ''}

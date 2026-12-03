@@ -192,7 +192,7 @@ window.addEventListener('resize', ukurKepala);
 
 function renderKepala(path) {
   const nav = !saya ? '' : saya.role === 'admin'
-    ? [['/admin', 'Dashboard'], ['/admin/kode', 'Kode Undangan'], ['/admin/pengaturan', 'Pengaturan']]
+    ? [['/admin', 'Pendaftar'], ['/admin/kode', 'Kode Undangan'], ['/admin/pengaturan', 'Pengaturan']]
       .map(([p, l]) => `<a href="#${p}" class="${path === p ? 'aktif' : ''}">${l}</a>`).join('')
     : `<a href="#/beranda" class="${path === '/beranda' ? 'aktif' : ''}">Beranda</a>`;
   const ikonTema = () => (temaAktif() === 'dark' ? IKON.matahari : IKON.bulan);

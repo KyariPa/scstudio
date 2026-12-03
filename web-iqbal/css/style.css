@@ -765,6 +765,9 @@ main.lebar { max-width: 1440px; }
 .kpi-hijau { --warna-kpi: var(--hijau); }
 .kpi-merah { --warna-kpi: var(--merah); }
 .kpi-navy { --warna-kpi: var(--grafik-navy); }
+.kpi-emas { --warna-kpi: var(--emas); }
+.kpi-kuning { --warna-kpi: var(--kuning); }
+.kpi-lima { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 .dasbor-grid { display: grid; gap: 14px; }
 .grid-ringkasan { grid-template-columns: 1.25fr 1fr .9fr; grid-template-areas: "satuan corong ews" "satuan qoh ews"; }
@@ -880,7 +883,7 @@ main.lebar { max-width: 1440px; }
   .grid-karakter > :last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
-  .kpi-baris { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-baris, .kpi-lima { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi b { font-size: 1.5rem; }
   .grid-ringkasan, .grid-karakter, .grid-qoh { grid-template-columns: 1fr; grid-template-areas: none; }
   .grid-ringkasan > * { grid-area: auto; }
