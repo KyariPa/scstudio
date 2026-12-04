@@ -213,6 +213,7 @@ async function kotakAkunDemo() {
       <ul>${AKUN_DEMO.map(([peran, email]) => `
         <li><span>${esc(peran)}<small>${esc(email)}</small></span><button type="button" class="tombol tombol-tipis" data-akun-demo="${esc(email)}">Pakai</button></li>`).join('')}
       </ul>
+      <a class="tombol tombol-tipis tombol-penuh" href="#/demo/step-1">Ikuti demo alur langkah demi langkah</a>
     </div>`;
 }
 

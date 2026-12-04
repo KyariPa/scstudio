@@ -870,3 +870,39 @@ main.lebar { max-width: 1440px; }
 .kotak-demo li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .kotak-demo li span { display: grid; font-size: .9rem; }
 .kotak-demo li small { color: var(--redup); font-size: .8rem; }
+.kotak-demo .tombol-penuh + .tombol-penuh, .kotak-demo ul + .tombol-penuh { margin-top: 8px; }
+
+/* Pita panduan demo alur (js/tur.js): menempel di bawah layar, senada dengan kepala. */
+body.ada-tur { padding-bottom: 150px; }
+#pita-tur {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  background: var(--kepala); color: var(--kepala-tinta); box-shadow: var(--bayang-kuat);
+}
+.tur-isi { max-width: var(--lebar); margin: 0 auto; padding: 14px 16px; display: flex; gap: 18px; align-items: center; justify-content: space-between; }
+.tur-teks { min-width: 0; }
+.tur-teks .label-atas { color: var(--emas); }
+.tur-teks b { display: block; font-size: 1.05rem; margin: 2px 0 4px; }
+.tur-teks p { margin: 0; font-size: .9rem; opacity: .9; }
+.tur-teks p b { display: inline; font-size: inherit; margin: 0; color: #fff; }
+.tur-nav { display: grid; gap: 10px; justify-items: end; flex-shrink: 0; }
+.tur-titik { display: flex; gap: 6px; }
+.tur-titik a {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 700;
+  color: var(--kepala-tinta); text-decoration: none; border: 1px solid rgba(255, 255, 255, .3);
+}
+.tur-titik a.lewat { background: rgba(255, 255, 255, .14); }
+.tur-titik a.aktif { background: var(--emas); border-color: var(--emas); color: #1a1406; }
+.tur-titik a:hover { border-color: var(--emas); }
+#pita-tur .baris-tombol { margin: 0; display: flex; gap: 8px; align-items: center; }
+#pita-tur .tombol-tipis { color: var(--kepala-tinta); border-color: rgba(255, 255, 255, .3); }
+#pita-tur .tombol-tipis:hover { background: rgba(255, 255, 255, .1); }
+#pita-tur .tombol:not(.tombol-tipis) { background: var(--emas); border-color: var(--emas); color: #1a1406; }
+@media (max-width: 760px) {
+  body.ada-tur { padding-bottom: 230px; }
+  .tur-isi { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
+  .tur-nav { justify-items: stretch; }
+  .tur-titik { justify-content: space-between; }
+  #pita-tur .baris-tombol { justify-content: flex-end; }
+}
+body.ada-tur .toast { bottom: 150px; }
+@media (max-width: 760px) { body.ada-tur .toast { bottom: 240px; } }

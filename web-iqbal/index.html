@@ -6,6 +6,8 @@
   <title>Seleksi Bhayangkara</title>
   <meta name="color-scheme" content="light">
   <meta name="robots" content="noindex, nofollow">
+  <!-- /demo dan /demo/step-N (rewrite Vercel) diubah ke rute hash sebelum css/js dimuat, supaya path relatif tetap benar. -->
+  <script>(function () { var m = location.pathname.match(/^\/demo(\/step-\d+)?\/?$/); if (m) history.replaceState(null, '', '/#/demo' + (m[1] || '')); })();</script>
   <script>try { var t = localStorage.getItem('tema'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +23,7 @@
   <script src="js/ai.js"></script>
   <script src="js/dasbor.js"></script>
   <script src="js/sampel.js"></script>
+  <script src="js/tur.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

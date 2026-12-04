@@ -161,6 +161,7 @@ const RUTE = [
   [/^\/masuk$/, viewMasuk],
   [/^\/daftar$/, viewDaftar],
   [/^\/demo$/, viewDemo], // js/sampel.js
+  [/^\/demo\/step-(\d+)$/, viewDemoStep], // js/tur.js
   [/^\/beranda$/, jaga('pendaftar', viewBeranda)],
   [/^\/persetujuan$/, jaga('pendaftar', viewPersetujuan)],
   [/^\/psikotes\/(\d+)$/, jaga('pendaftar', viewPsikotes)],
@@ -180,6 +181,7 @@ async function render() {
     const m = path.match(re);
     if (m) {
       await fn(...m.slice(1));
+      await pitaTur(path); // pita panduan demo alur (js/tur.js)
       window.scrollTo(0, 0);
       return;
     }
@@ -264,6 +266,7 @@ async function viewMasuk() {
           <b>Ingin melihat contohnya dulu?</b>
           <p class="redup kecil">Buka dashboard yang sudah berisi pendaftar contoh di semua tahap. Bisa dihapus kapan saja di menu Pengaturan.</p>
           <button type="button" class="tombol tombol-tipis tombol-penuh" id="bukaDemo">Buka demo berisi data contoh</button>
+          <a class="tombol tombol-tipis tombol-penuh" href="#/demo/step-1">Ikuti demo alur langkah demi langkah</a>
         </div>`, true);
     document.getElementById('bukaDemo').addEventListener('click', bukaDemo);
     document.getElementById('f').addEventListener('submit', async e => {
