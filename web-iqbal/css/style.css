@@ -885,7 +885,7 @@ body.ada-tur { padding-bottom: 150px; }
 .tur-teks p { margin: 0; font-size: .9rem; opacity: .9; }
 .tur-teks p b { display: inline; font-size: inherit; margin: 0; color: #fff; }
 .tur-nav { display: grid; gap: 10px; justify-items: end; flex-shrink: 0; }
-.tur-titik { display: flex; gap: 6px; }
+.tur-titik { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .tur-titik a {
   width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 700;
   color: var(--kepala-tinta); text-decoration: none; border: 1px solid rgba(255, 255, 255, .3);
@@ -901,7 +901,8 @@ body.ada-tur { padding-bottom: 150px; }
   body.ada-tur { padding-bottom: 230px; }
   .tur-isi { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
   .tur-nav { justify-items: stretch; }
-  .tur-titik { justify-content: space-between; }
+  .tur-titik { justify-content: flex-start; gap: 5px; }
+  .tur-titik a { width: 25px; height: 25px; }
   #pita-tur .baris-tombol { justify-content: flex-end; }
 }
 body.ada-tur .toast { bottom: 150px; }

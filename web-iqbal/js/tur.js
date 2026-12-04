@@ -1,7 +1,8 @@
 'use strict';
-// Demo alur langkah demi langkah: #/demo/step-1 sampai #/demo/step-8 (juga /demo/step-N di Vercel, lihat index.html).
+// Demo alur langkah demi langkah: #/demo/step-1 sampai #/demo/step-11 (juga /demo/step-N di Vercel, lihat index.html).
 // Tiap langkah menyiapkan keadaan browser untuk tahap itu (di atas data contoh dari js/sampel.js), membuka layarnya,
 // lalu menampilkan pita panduan di bawah layar. Pendaftar yang diikuti selama demo: Tari Wulandari (rekaan).
+// Contoh penolakan memakai Joko Susilo dari data contoh, yang rekam jejak media sosialnya Merah.
 
 const TARI = { nama: 'Tari Wulandari', email: 'tari@demo.test', hp: '081298765432', lahir: '2004-08-17', ig: 'tari_contoh' };
 
@@ -26,14 +27,37 @@ const LANGKAH_TUR = [
     'Tari Wulandari muncul di Daftar Pendaftar dengan status <b>Menunggu keputusan</b> dan Cek IG <b>Belum dicek</b>. Klik namanya untuk membuka detail, lalu <b>Scan IG via Apify</b> (butuh token Apify di Pengaturan).',
     async () => { await siapkanTari(3); await masukSebagai('admin@demo.test'); return '/admin'; }],
   ['Analisis AI dan cek Instagram', 'Admin',
-    'Instagram Tari sudah dicek. Baca rangkuman akhir, skor psikotes, dan hasil media sosial. Isi catatan, lalu klik <b>Setujui</b> atau <b>Tolak</b>.',
+    'Instagram Tari sudah dicek. Baca rangkuman akhir, skor psikotes, dan hasil media sosial, lalu putuskan di kotak <b>Keputusan admin</b>. Langkah berikutnya menunjukkan hasil bila diterima dan bila ditolak.',
     async () => { const t = await siapkanTari(4); await masukSebagai('admin@demo.test'); return `/admin/p/${t.id}`; }],
-  ['Hasil untuk pendaftar', 'Pendaftar',
-    'Pendaftar masuk dan melihat keputusan panitia di beranda. Alur seleksi selesai.',
+  ['Keputusan: diterima', 'Admin',
+    'Admin mengisi catatan internal dan pesan untuk pendaftar, lalu klik <b>Setujui</b>. Status Tari menjadi <b>Disetujui</b>. Catatan internal hanya terlihat panitia.',
+    async () => { const t = await siapkanTari(5); await masukSebagai('admin@demo.test'); return `/admin/p/${t.id}`; }],
+  ['Pendaftar cek hasil: lolos', 'Pendaftar',
+    'Tari masuk ke akunnya. Beranda menampilkan <b>Keputusan panitia: Lolos tahap ini</b> beserta pesan dari panitia.',
     async () => { await siapkanTari(5); await masukSebagai(TARI.email); return '/beranda'; }],
+  ['Keputusan: ditolak', 'Admin',
+    'Contoh penolakan memakai pendaftar lain, <b>Joko Susilo</b>, yang rekam jejak media sosialnya Merah. Admin memeriksa bukti, mengisi pesan, lalu klik <b>Tolak</b>. Status menjadi <b>Ditolak</b>.',
+    async () => { const j = await keputusanJoko(true); await masukSebagai('admin@demo.test'); return `/admin/p/${j.id}`; }],
+  ['Pendaftar cek hasil: tidak lolos', 'Pendaftar',
+    'Joko masuk ke akunnya. Beranda menampilkan <b>Keputusan panitia: Tidak lolos</b> beserta pesan dari panitia. Status Merah dan temuan media sosial tidak ditampilkan ke pendaftar. Alur seleksi selesai.',
+    async () => { await keputusanJoko(true); await masukSebagai(JOKO); return '/beranda'; }],
 ];
 
 // ---------- Penyiapan keadaan ----------
+
+const JOKO = 'joko@demo.test';
+
+// Keputusan Joko: ditolak untuk langkah penolakan, dikosongkan lagi di langkah lain supaya dashboard tiap langkah sama.
+async function keputusanJoko(tolak) {
+  const j = await cariAkun(JOKO);
+  if (!j) return null;
+  const a = await DB.get('apps', j.id);
+  if (!a) return j;
+  if (tolak) a.keputusan = { status: 'ditolak', oleh: 'Admin Demo', waktu: sekarang(), catatan: 'Bukti narkoba dan ujaran kebencian sudah diverifikasi panitia. Akun dipastikan milik pendaftar.', catatanUntukPendaftar: 'Terima kasih sudah mengikuti seleksi. Anda belum lolos tahap ini.' };
+  else delete a.keputusan;
+  await DB.put('apps', a);
+  return j;
+}
 
 const cariAkun = async email => (await DB.all('users')).find(u => u.email === email);
 
@@ -122,6 +146,7 @@ async function viewDemoStep(nStr) {
     try { await isiDataSampel(); } finally { tutup(); }
   }
   await DB.put('kv', n, 'tur');
+  if (n < 10) await keputusanJoko(false);
   const tujuan = await LANGKAH_TUR[n - 1][3]();
   pergi(tujuan);
 }
