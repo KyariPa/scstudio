@@ -1,4 +1,4 @@
-# Seleksi Bhayangkara (prototipe)
+# Peta Talenta Bhayangkara (prototipe)
 
 Prototipe web seleksi calon anggota dengan bantuan AI. HTML + JavaScript murni, tanpa build dan tanpa server backend.
 
@@ -8,10 +8,10 @@ Prototipe web seleksi calon anggota dengan bantuan AI. HTML + JavaScript murni, 
 
 1. **Daftar dengan kode undangan.** Admin membuat kode `BHY-XXXX-XXXX` (sekali pakai, bisa diberi masa berlaku). Tanpa kode yang valid, akun tidak bisa dibuat.
 2. **Persetujuan data** (UU PDP No. 27/2022).
-3. **Psikotes 12 Karakter Kebhayangkaraan.** 60 soal situasional (5 per karakter). Tiap soal punya pilihan ganda dan alasan essay (min. 20 karakter). Urutan opsi diacak, jawaban tersimpan otomatis.
-4. **Rangkuman psikotes oleh AI.** Isinya karakter, kekuatan, area perhatian, dan konsistensi antara pilihan dengan alasan.
+3. **PPIK 12 Karakter Kebhayangkaraan.** 60 soal situasional (5 per karakter). Tiap soal punya pilihan ganda dan alasan essay (min. 20 karakter). Urutan opsi diacak, jawaban tersimpan otomatis.
+4. **Rangkuman PPIK oleh AI.** Isinya karakter, kekuatan, area perhatian, dan konsistensi antara pilihan dengan alasan.
 5. **Pemeriksaan media sosial.** Pendaftar mengisi username/link dan email, lalu mengunggah screenshot. AI menganalisis screenshot dan, jika diizinkan, menelusuri jejak publik lewat web search. Hasilnya status **Hijau / Kuning / Merah**, dan setiap temuan wajib mencantumkan sumbernya.
-6. **Rangkuman akhir** menggabungkan psikotes dan media sosial, lengkap dengan pertanyaan klarifikasi untuk wawancara.
+6. **Rangkuman akhir** menggabungkan PPIK dan media sosial, lengkap dengan pertanyaan klarifikasi untuk wawancara.
 7. **Keputusan admin.** AI hanya merangkum. Admin yang menyetujui atau menolak.
 
 ## Menjalankan
@@ -59,5 +59,5 @@ Versi online di Vercel: Root Directory `web-iqbal`, Framework "Other", tanpa bui
 | `js/db.js` | Penyimpanan IndexedDB |
 | `js/soal.js` | 12 karakter dan 60 soal beserta skornya |
 | `js/ai.js` | Prompt dan panggilan Claude API, plus mode demo |
-| `js/app.js` | Routing, akun, psikotes, media sosial, panel admin |
+| `js/app.js` | Routing, akun, PPIK, media sosial, panel admin |
 | `agen/` | Server demo AI agent Instagram (Python + Playwright + Claude) |

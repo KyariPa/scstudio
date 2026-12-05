@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Seleksi Bhayangkara (prototipe): tampilan
+   Peta Talenta Bhayangkara (prototipe): tampilan
    Token warna di :root. Bawaan selalu terang; mode gelap hanya lewat tombol (data-theme="dark").
    Palet navy + emas mengikuti rancangan dashboard penerimaan.
    ========================================================================== */
@@ -907,3 +907,18 @@ body.ada-tur { padding-bottom: 150px; }
 }
 body.ada-tur .toast { bottom: 150px; }
 @media (max-width: 760px) { body.ada-tur .toast { bottom: 240px; } }
+
+/* Kolom akun media sosial: tombol + menambah kolom akun lain di platform yang sama. */
+.isian-akun { margin-bottom: 16px; }
+.isian-akun .label-akun { display: block; margin: 0 0 6px; }
+.baris-akun { display: flex; gap: 8px; align-items: center; }
+.baris-akun + .baris-akun { margin-top: 8px; }
+.baris-akun input { margin-top: 0; flex: 1; min-width: 0; }
+.tombol-akun {
+  flex: none; width: 42px; height: 42px; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--garis-kuat); border-radius: var(--radius-kecil); background: var(--permukaan);
+  color: var(--merek); font: inherit; font-size: 1.3rem; font-weight: 700; line-height: 1;
+}
+.tombol-akun:hover { background: var(--emas-lembut); border-color: var(--emas); }
+.tombol-akun-hapus { color: var(--redup); font-size: 1.2rem; }
+.petunjuk-akun { margin: -6px 0 16px; }

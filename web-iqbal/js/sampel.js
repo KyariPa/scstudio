@@ -92,15 +92,15 @@ const PERTANYAAN_UMUM = {
 function analisisAkhirSampel(status, total, temuan) {
   const nTemuan = temuan.length;
   const ringkas = {
-    hijau: `Skor psikotes ${total}% dan rekam jejak media sosial bersih. Layak dilanjutkan ke tahap berikutnya.`,
-    kuning: `Skor psikotes ${total}% dengan ${nTemuan} konten ambigu di media sosial. Perlu klarifikasi saat wawancara sebelum diputuskan.`,
-    merah: `Ditemukan ${nTemuan} konten dengan indikasi pelanggaran berat di media sosial. Skor psikotes ${total}%. Tidak disarankan lolos kecuali ada klarifikasi kuat.`,
+    hijau: `Skor PPIK ${total}% dan rekam jejak media sosial bersih. Layak dilanjutkan ke tahap berikutnya.`,
+    kuning: `Skor PPIK ${total}% dengan ${nTemuan} konten ambigu di media sosial. Perlu klarifikasi saat wawancara sebelum diputuskan.`,
+    merah: `Ditemukan ${nTemuan} konten dengan indikasi pelanggaran berat di media sosial. Skor PPIK ${total}%. Tidak disarankan lolos kecuali ada klarifikasi kuat.`,
   }[status];
   return {
     status: 'ok', mode: 'ai', model: MODEL_CONTOH,
     data: {
       status, ringkasan: ringkas,
-      alasan: [`Skor psikotes ${total}%.`, nTemuan ? `${nTemuan} temuan media sosial.` : 'Tidak ada temuan media sosial.'],
+      alasan: [`Skor PPIK ${total}%.`, nTemuan ? `${nTemuan} temuan media sosial.` : 'Tidak ada temuan media sosial.'],
       rekomendasi_admin: { hijau: 'Lanjutkan ke tahap tes berikutnya.', kuning: 'Jadwalkan wawancara klarifikasi dan minta pendaftar menjelaskan konten yang ditandai.', merah: 'Periksa bukti secara langsung dan verifikasi kepemilikan akun sebelum menolak.' }[status],
       pertanyaan_wawancara: [...temuan.map(t => t.tanya), ...PERTANYAAN_UMUM[status]],
     },
@@ -109,13 +109,13 @@ function analisisAkhirSampel(status, total, temuan) {
 
 // [nama, panggilan email, kondisi, target nilai psikotes 1-4, hari lalu mendaftar, opsi]
 // kondisi: baru | persetujuan | psikotes | sosmed | selesai
-// opsi: ig (status cek IG: hijau/kuning/merah/gagal/belum), kep (disetujui/ditolak), hp (nomor tetap untuk contoh akun ganda)
+// opsi: ig (status cek IG: hijau/kuning/merah/gagal/belum), igLain (akun IG tambahan), kep (disetujui/ditolak), hp (nomor tetap untuk contoh akun ganda)
 const PENDAFTAR_SAMPEL = [
   ['Andi Pratama', 'andi', 'selesai', 3.8, 12, { ig: 'hijau', kep: 'disetujui' }],
   ['Siti Rahmawati', 'siti', 'selesai', 3.7, 11, { ig: 'hijau', kep: 'disetujui' }],
   ['Budi Santoso', 'budi', 'selesai', 3.0, 11, { ig: 'kuning' }],
   ['Citra Lestari', 'citra', 'selesai', 2.1, 10, { ig: 'merah', kep: 'ditolak' }],
-  ['Dewi Anggraini', 'dewi', 'selesai', 3.6, 9, { ig: 'hijau' }],
+  ['Dewi Anggraini', 'dewi', 'selesai', 3.6, 9, { ig: 'hijau', igLain: ['dewi.kuliner_contoh'] }],
   ['Eko Saputra', 'eko', 'selesai', 3.3, 9, { ig: 'gagal' }],
   ['Fajar Nugroho', 'fajar', 'selesai', 2.9, 8, { ig: 'kuning', hp: '081234500777' }],
   ['Hendra Wijaya', 'hendra', 'selesai', 3.9, 7, { ig: 'hijau', kep: 'disetujui' }],
@@ -166,7 +166,7 @@ async function isiDataSampel() {
     }
     if (kondisi === 'selesai') {
       const ig = `${panggil}_contoh`;
-      a.sosmed = { instagram: ig, tiktok: i % 3 === 0 ? `@${panggil}.contoh` : '', facebook: '', x: '', lainnya: '', email: user.email, fileIds: [], dikirim: hari(d - 0.12) };
+      a.sosmed = { instagram: ig, tiktok: i % 3 === 0 ? `@${panggil}.contoh` : '', facebook: '', x: '', lainnya: '', email: user.email, akunLain: opsi.igLain ? { instagram: opsi.igLain } : {}, fileIds: [], dikirim: hari(d - 0.12) };
       const status = ['kuning', 'merah'].includes(opsi.ig) ? opsi.ig : 'hijau';
       const temuanContoh = status === 'hijau' ? [] : TEMUAN_SAMPEL[status][(urutStatus[status] = (urutStatus[status] ?? -1) + 1) % TEMUAN_SAMPEL[status].length];
       const daftarTemuan = temuanContoh.map(({ tanya, ...t }) => t);

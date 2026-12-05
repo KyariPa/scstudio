@@ -11,6 +11,7 @@ const sekarang = () => new Date().toISOString();
 const tgl = iso => (iso ? new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-');
 const pergi = path => { location.hash = '#' + path; };
 const MIN_ALASAN = 20;
+const MAKS_AKUN = 5; // akun per platform media sosial
 const MAKS_SCREENSHOT = 8;
 
 function idAcak(n = 12) {
@@ -201,7 +202,7 @@ function renderKepala(path) {
   const ikonTema = () => (temaAktif() === 'dark' ? IKON.matahari : IKON.bulan);
   kepala.innerHTML = `
     <div class="kepala-isi">
-      <a class="merek" href="#/"><span class="lambang" aria-hidden="true">SB</span><span class="merek-teks">Seleksi Bhayangkara<small>Prototipe</small></span></a>
+      <a class="merek" href="#/"><span class="lambang" aria-hidden="true">PTB</span><span class="merek-teks">Peta Talenta Bhayangkara<small>Prototipe</small></span></a>
       ${nav ? `<nav aria-label="Menu utama"${saya.role === 'admin' ? '' : ' class="nav-tunggal"'}>${nav}</nav>` : '<span class="pengisi"></span>'}
       <div class="pengguna">
         ${saya ? `<span class="nama-pengguna"><span class="nama-teks" title="${esc(saya.nama)}">${esc(saya.nama)}</span><small>${saya.role === 'admin' ? 'Admin' : 'Pendaftar'}</small></span>` : ''}
@@ -237,7 +238,7 @@ function halamanAuth(isiForm, untukAdmin = false) {
         <ol class="alur">
           <li><b>Kode undangan</b><span>Daftar dengan kode BHY-XXXX-XXXX dari panitia. Satu kode untuk satu akun.</span></li>
           <li><b>Persetujuan data</b><span>Baca dan setujui penggunaan data pribadi sesuai UU PDP.</span></li>
-          <li><b>Psikotes 12 karakter</b><span>60 soal situasional, pilih jawaban lalu tulis alasan singkat.</span></li>
+          <li><b>PPIK 12 Karakter</b><span>60 soal situasional, pilih jawaban lalu tulis alasan singkat.</span></li>
           <li><b>Data media sosial</b><span>Isi akun dan lampirkan screenshot untuk diperiksa dengan bantuan AI.</span></li>
           <li><b>Keputusan panitia</b><span>AI merangkum, panitia yang memutuskan setelah memeriksa bukti.</span></li>
         </ol>
@@ -365,7 +366,7 @@ async function viewBeranda() {
   const terjawab = SOAL.filter(s => soalLengkap(a.psikotes?.answers?.[s.id])).length;
   const langkah = [
     ['persetujuan', 'Persetujuan data', 'Baca dan setujui penggunaan data pribadi.', '#/persetujuan'],
-    ['psikotes', 'Psikotes 12 Karakter', `60 soal pilihan ganda + alasan. Terisi ${terjawab}/60.`, '#/psikotes/0'],
+    ['psikotes', 'PPIK 12 Karakter', `60 soal pilihan ganda + alasan. Terisi ${terjawab}/60.`, '#/psikotes/0'],
     ['sosmed', 'Data media sosial', 'Lampirkan akun media sosial dan screenshot.', '#/sosmed'],
     ['selesai', 'Menunggu keputusan', 'Panitia meninjau hasil Anda.', '#/hasil'],
   ];
@@ -411,7 +412,7 @@ async function viewPersetujuan() {
         <p>Dengan melanjutkan, Anda menyetujui bahwa panitia seleksi memproses data berikut untuk menilai kesesuaian Anda sebagai calon anggota:</p>
         <ul>
           <li>Data akun: nama, email, nomor HP, tanggal lahir.</li>
-          <li>Jawaban psikotes beserta alasan yang Anda tulis.</li>
+          <li>Jawaban PPIK beserta alasan yang Anda tulis.</li>
           <li>Akun media sosial, email, dan screenshot yang Anda lampirkan, termasuk penelusuran jejak publiknya.</li>
         </ul>
         <div class="kotak-info"><p>Data dianalisis dengan bantuan AI (Claude dari Anthropic) untuk membuat rangkuman. <strong>AI tidak memutuskan.</strong> Keputusan akhir dibuat oleh panitia setelah memeriksa bukti.</p></div>
@@ -511,7 +512,7 @@ async function viewPsikotes(halamanStr) {
     <div class="psikotes-atas">
       <div class="psikotes-info"><span>Bagian <b>${hal + 1}</b> dari ${DIMENSI.length} · ${esc(d.nama)}</span><span class="redup"><span id="hitung"></span><span class="sembunyi-hp"> · tersimpan otomatis</span></span></div>
       <div class="kemajuan" role="progressbar" aria-label="Soal lengkap" aria-valuemin="0" aria-valuemax="${SOAL.length}" id="kemajuan"><div id="bar"></div></div>
-      <nav class="bagian-nav" id="bagianNav" aria-label="Bagian psikotes"></nav>
+      <nav class="bagian-nav" id="bagianNav" aria-label="Bagian PPIK"></nav>
     </div>
     <div class="demo-isi">
       <span class="label-atas">Demo prototipe</span>
@@ -605,7 +606,7 @@ async function viewPsikotes(halamanStr) {
     if (!confirm('Kirim semua jawaban? Setelah dikirim, jawaban tidak bisa diubah.')) return;
     Object.assign(a.psikotes, hitungSkor(jawaban), { dikirim: sekarang() });
     await simpanApp(a);
-    const tutup = sibuk('AI sedang merangkum hasil psikotes...');
+    const tutup = sibuk('AI sedang merangkum hasil PPIK...');
     await analisis(saya.id, 'psikotes');
     tutup();
     pergi('/hasil');
@@ -631,7 +632,7 @@ async function viewHasil() {
   app.innerHTML = `
     <section class="kartu">
       <span class="label-atas">Tahap 3 selesai</span>
-      <h1>Hasil psikotes</h1>
+      <h1>Hasil PPIK</h1>
       ${isi}
     </section>
     ${a.sosmed?.dikirim ? '<a class="tombol tombol-tipis" href="#/beranda">Kembali ke beranda</a>' : '<a class="tombol" href="#/sosmed">Lanjut: data media sosial →</a>'}`;
@@ -667,11 +668,13 @@ async function viewSosmed() {
       <p class="redup">Isi akun yang Anda miliki. Kosongkan yang tidak punya. Panitia akan menelusuri jejak publiknya dengan bantuan AI.</p>
       <form id="f">
         <div class="dua-kolom">
-          <label>Instagram<input name="instagram" placeholder="@username atau link"></label>
-          <label>TikTok<input name="tiktok" placeholder="@username atau link"></label>
-          <label>Facebook<input name="facebook" placeholder="nama profil atau link"></label>
-          <label>X / Twitter<input name="x" placeholder="@username atau link"></label>
+          ${PLATFORM_SOSMED.map(([k, label, ph]) => `
+          <div class="isian-akun" data-platform="${k}">
+            <label class="label-akun" for="akun-${k}">${label}</label>
+            <div class="baris-akun"><input id="akun-${k}" name="${k}" placeholder="${ph}"><button type="button" class="tombol-akun" data-tambah="${k}" aria-label="Tambah akun ${label} lain" title="Tambah akun ${label} lain">+</button></div>
+          </div>`).join('')}
         </div>
+        <p class="petunjuk petunjuk-akun">Punya lebih dari satu akun di platform yang sama? Klik <b>+</b> untuk menambah kolom.</p>
         <label>Tautan lain (opsional)<textarea name="lainnya" rows="2" placeholder="YouTube, blog, dll. Satu per baris."></textarea></label>
         <label>Email yang dipakai untuk akun-akun di atas<input name="email" type="email" value="${esc(saya.email)}"></label>
         <p class="label-isian"><b>Screenshot profil dan unggahan</b> <span class="redup">(maks. ${MAKS_SCREENSHOT} gambar)</span></p>
@@ -686,6 +689,19 @@ async function viewSosmed() {
         <button class="tombol">Kirim data media sosial</button>
       </form>
     </section>`;
+
+  // Tombol + menambah satu kolom akun lagi di platform yang sama (maks. MAKS_AKUN); kolom tambahan bisa dihapus dengan ×.
+  app.querySelectorAll('[data-tambah]').forEach(b => b.addEventListener('click', () => {
+    const grup = b.closest('.isian-akun');
+    const [k, label, ph] = PLATFORM_SOSMED.find(p => p[0] === b.dataset.tambah);
+    if (grup.querySelectorAll('input').length >= MAKS_AKUN) return toast(`Maksimal ${MAKS_AKUN} akun ${label}.`, 'gagal');
+    const baris = document.createElement('div');
+    baris.className = 'baris-akun';
+    baris.innerHTML = `<input name="${k}" placeholder="${ph}" aria-label="Akun ${label} lain"><button type="button" class="tombol-akun tombol-akun-hapus" aria-label="Hapus kolom ini" title="Hapus kolom ini">×</button>`;
+    baris.querySelector('button').addEventListener('click', () => baris.remove());
+    grup.appendChild(baris);
+    baris.querySelector('input').focus();
+  }));
 
   const galeri = document.getElementById('galeri');
   const gambarUlang = () => {
@@ -709,8 +725,15 @@ async function viewSosmed() {
   document.getElementById('f').addEventListener('submit', async e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const isian = Object.fromEntries(['instagram', 'tiktok', 'facebook', 'x', 'lainnya', 'email'].map(k => [k, (f.get(k) || '').trim()]));
-    if (!['instagram', 'tiktok', 'facebook', 'x', 'lainnya'].some(k => isian[k]) && !gambar.length) {
+    // Akun pertama tiap platform di kolom utama, sisanya di akunLain (lihat akunSosmed di js/ai.js).
+    const isian = Object.fromEntries(['lainnya', 'email'].map(k => [k, (f.get(k) || '').trim()]));
+    isian.akunLain = {};
+    for (const [k] of PLATFORM_SOSMED) {
+      const semua = [...new Set(f.getAll(k).map(v => String(v).trim()).filter(Boolean))];
+      isian[k] = semua[0] || '';
+      if (semua.length > 1) isian.akunLain[k] = semua.slice(1);
+    }
+    if (!PLATFORM_SOSMED.some(([k]) => isian[k]) && !isian.lainnya && !gambar.length) {
       return toast('Isi minimal satu akun/tautan atau lampirkan screenshot.', 'gagal');
     }
     const fileIds = [];
@@ -727,7 +750,7 @@ async function viewSosmed() {
     tutup();
     // Cek IG otomatis (bila diaktifkan admin) berjalan diam-diam di latar; pendaftar tidak diberi tahu.
     const st = await AI.pengaturan();
-    if (st.apifyOtomatis && st.apifyToken && isian.instagram) antrekanCekIG([{ userId: saya.id, instagram: isian.instagram }], true);
+    if (st.apifyOtomatis && st.apifyToken && isian.instagram) antrekanCekIG([{ userId: saya.id, instagram: akunSosmed(isian, 'instagram') }], true);
     toast('Data terkirim. Panitia akan meninjau hasil Anda.', 'sukses');
     pergi('/beranda');
   });
@@ -738,7 +761,7 @@ async function viewSosmed() {
 function teksTahap(a) {
   if (a?.keputusan) return a.keputusan.status === 'disetujui' ? 'Disetujui' : 'Ditolak';
   const t = tahap(a);
-  if (t === 'psikotes') return `Psikotes (${SOAL.filter(s => soalLengkap(a.psikotes?.answers?.[s.id])).length}/60)`;
+  if (t === 'psikotes') return `PPIK (${SOAL.filter(s => soalLengkap(a.psikotes?.answers?.[s.id])).length}/60)`;
   return { persetujuan: 'Belum mulai', sosmed: 'Mengisi sosmed', selesai: 'Menunggu keputusan' }[t];
 }
 
@@ -769,7 +792,8 @@ const LANGKAH_PINDAI = ['Mengambil postingan', 'Membaca foto & komentar', 'AI me
 async function bukaPindai(userId, { baru = false } = {}) {
   const u = await DB.get('users', userId);
   const a = await ambilApp(userId);
-  const username = a.sosmed?.instagram || '';
+  const akunIG = akunSosmed(a.sosmed, 'instagram');
+  const username = akunIG.join(', ');
   document.querySelector('.pindai')?.remove();
   const layar = document.createElement('div');
   layar.className = 'pindai';
@@ -815,7 +839,7 @@ async function bukaPindai(userId, { baru = false } = {}) {
   if (!idt) {
     try {
       const maks = Number((await AI.pengaturan()).apifyMaks) || 50;
-      idt = mulaiApifyLokal(username, maks, { baru });
+      idt = mulaiApifyLokal(akunIG, maks, { baru });
       tugasAgen[`periksa-apify:${userId}`] = idt;
       ikutiTugasAgen('periksa-apify', userId, idt, true);
     } catch (err) {
@@ -1047,10 +1071,10 @@ async function viewAdminDetail(userId) {
         ${ak.data.alasan.length ? `<h3>Alasan</h3><ul>${ak.data.alasan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         ${ak.data.rekomendasi_admin ? `<h3>Rekomendasi untuk admin</h3><p>${esc(ak.data.rekomendasi_admin)}</p>` : ''}
         ${ak.data.pertanyaan_wawancara.length ? `<h3>Pertanyaan klarifikasi saat wawancara</h3><ol>${ak.data.pertanyaan_wawancara.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}`}
-      ${a.psikotes?.dikirim && a.sosmed?.dikirim ? '<button class="tombol tombol-tipis" data-ulang="akhir">Buat ulang rangkuman akhir</button>' : '<p class="redup kecil">Rangkuman akhir dibuat setelah psikotes dan data sosmed masuk.</p>'}`, 'sorot');
+      ${a.psikotes?.dikirim && a.sosmed?.dikirim ? '<button class="tombol tombol-tipis" data-ulang="akhir">Buat ulang rangkuman akhir</button>' : '<p class="redup kecil">Rangkuman akhir dibuat setelah PPIK dan data sosmed masuk.</p>'}`, 'sorot');
 
   const kelasSkor = p => (p < 40 ? 'rendah' : p >= 70 ? 'tinggi' : '');
-  const kartuPsikotes = !a.psikotes?.dikirim ? panel('psikotes', 'Psikotes', '<span class="panel-ringkas">Belum dikirim</span>', '<p class="redup">Belum dikirim.</p>') : panel('psikotes', 'Psikotes', `<span class="panel-ringkas">Skor total <b>${a.psikotes.total}%</b></span>`, `
+  const kartuPsikotes = !a.psikotes?.dikirim ? panel('psikotes', 'PPIK', '<span class="panel-ringkas">Belum dikirim</span>', '<p class="redup">Belum dikirim.</p>') : panel('psikotes', 'PPIK', `<span class="panel-ringkas">Skor total <b>${a.psikotes.total}%</b></span>`, `
       <div class="judul-baris"><h3>Skor per karakter</h3><span class="skor-besar">${a.psikotes.total}%</span></div>
       <div class="batang-skor">
         ${DIMENSI.map(d => `<div class="batang"><span>${esc(d.kode)} · ${esc(d.nama)}</span><div class="jalur"><div class="${kelasSkor(a.psikotes.skor[d.kode].pct)}" style="width:${a.psikotes.skor[d.kode].pct}%"></div></div><b>${a.psikotes.skor[d.kode].pct}%</b></div>`).join('')}
@@ -1072,14 +1096,14 @@ async function viewAdminDetail(userId) {
           return `<div class="jawaban"><p><b>${s.id}.</b> ${esc(s.q)}</p><p>Pilihan: ${esc(opsi)} <span class="nilai nilai-${nilai}">${nilai}/4</span></p><p class="redup">Alasan: ${esc(j.reason)}</p></div>`;
         }).join('')}`).join('')}
       </details>
-      <button class="tombol tombol-tipis" data-ulang="psikotes">Analisis ulang psikotes</button>`);
+      <button class="tombol tombol-tipis" data-ulang="psikotes">Analisis ulang PPIK</button>`);
 
   const s = a.sosmed;
   const ringkasSosmed = so?.status === 'ok' ? `${lencana(so.data.status)}<span class="panel-ringkas">${so.data.temuan.length} temuan</span>` : '';
   const kartuSosmed = !s?.dikirim ? panel('sosmed', 'Media sosial', '<span class="panel-ringkas">Belum dikirim</span>', '<p class="redup">Belum dikirim.</p>') : panel('sosmed', 'Media sosial', ringkasSosmed, `
       <dl class="daftar-data">
-        ${[['Instagram', s.instagram], ['TikTok', s.tiktok], ['Facebook', s.facebook], ['X / Twitter', s.x], ['Tautan lain', s.lainnya], ['Email', s.email]]
-          .map(([k, v]) => `<dt>${k}</dt><dd>${v ? esc(v) : '<span class="redup">-</span>'}</dd>`).join('')}
+        ${[...PLATFORM_SOSMED.map(([k, label]) => [label, akunSosmed(s, k)]), ['Tautan lain', [s.lainnya].filter(Boolean)], ['Email', [s.email].filter(Boolean)]]
+          .map(([k, v]) => `<dt>${k}${v.length > 1 ? ` <span class="redup kecil">(${v.length} akun)</span>` : ''}</dt><dd>${v.length ? v.map(esc).join('<br>') : '<span class="redup">-</span>'}</dd>`).join('')}
       </dl>
       ${files.length ? `<div class="galeri">${files.map((f, i) => `<figure><a href="${f.dataUrl}" target="_blank" rel="noopener"><img src="${f.dataUrl}" alt="Screenshot ${i + 1}"></a><figcaption>Screenshot ${i + 1}</figcaption></figure>`).join('')}</div>` : '<p class="redup">Tidak ada screenshot.</p>'}
       <h3>Hasil pemeriksaan ${labelMode(so)}</h3>
@@ -1140,7 +1164,7 @@ async function viewAdminDetail(userId) {
       <div class="ringkasan-status">
         ${ubin('Rangkuman akhir', lencana(ak?.data?.status), ak?.data?.status)}
         ${ubin('Media sosial', lencana(so?.data?.status), so?.data?.status)}
-        ${ubin('Psikotes', a.psikotes?.dikirim ? `<b>${a.psikotes.total}%</b>` : '<span class="redup">-</span>')}
+        ${ubin('PPIK', a.psikotes?.dikirim ? `<b>${a.psikotes.total}%</b>` : '<span class="redup">-</span>')}
         ${ubin('Keputusan', chipKeputusan)}
       </div>
       <dl class="meta-grid">
@@ -1280,7 +1304,7 @@ async function viewPengaturan() {
         <label>Model<input name="model" value="${esc(st.model)}" required spellcheck="false"></label>
         <p class="redup kecil">Model harus mendukung gambar dan pencarian web. Bawaan: claude-opus-5-5. Lebih hemat: claude-sonnet-5-5.</p>
         <label class="centang"><input type="checkbox" name="webSearch" ${st.webSearch ? 'checked' : ''}> Izinkan AI menelusuri web untuk cek media sosial</label>
-        <label class="centang"><input type="checkbox" name="tampil" ${st.tampilkanRingkasanKePendaftar ? 'checked' : ''}> Tampilkan rangkuman psikotes ke pendaftar</label>
+        <label class="centang"><input type="checkbox" name="tampil" ${st.tampilkanRingkasanKePendaftar ? 'checked' : ''}> Tampilkan rangkuman PPIK ke pendaftar</label>
         <div class="baris-tombol">
           <button class="tombol">Simpan</button>
           <button class="tombol tombol-tipis" type="button" id="tes">Tes koneksi</button>

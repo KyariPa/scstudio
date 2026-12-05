@@ -3,6 +3,20 @@
 // Catatan: memanggil API langsung dari browser hanya layak untuk prototipe. Versi produksi wajib lewat server.
 // Dipanggil dengan fetch biasa (bukan SDK) karena prototipe ini sengaja tanpa npm dan tanpa build.
 
+// Akun media sosial pendaftar. Tiap platform bisa lebih dari satu akun: akun pertama di kolom utama (s.instagram, dst.,
+// dipakai sejak versi awal), akun berikutnya di s.akunLain[platform]. Selalu baca lewat akunSosmed().
+const PLATFORM_SOSMED = [
+  ['instagram', 'Instagram', '@username atau link'], ['tiktok', 'TikTok', '@username atau link'],
+  ['facebook', 'Facebook', 'nama profil atau link'], ['x', 'X / Twitter', '@username atau link'],
+];
+const akunSosmed = (s, k) => [s?.[k], ...(s?.akunLain?.[k] || [])].map(v => String(v || '').trim()).filter(Boolean);
+// "@nama", "nama", atau link profil Instagram -> "nama".
+const usernameIG = v => {
+  const t = String(v || '').trim();
+  const m = t.match(/instagram\.com\/([A-Za-z0-9._]+)/i);
+  return (m ? m[1] : t.replace(/^@/, '')).replace(/\/+$/, '').toLowerCase();
+};
+
 const AI = (() => {
   const DEFAULT = { apiKey: '', model: 'claude-opus-5-5', webSearch: true, tampilkanRingkasanKePendaftar: true, agenUrl: 'http://localhost:8001',
     apifyToken: '', apifyMaks: 50, apifyOtomatis: false, namaSatuan: 'Polda (contoh)', periode: 'Bintara T.A. 2027', kuota: 20 };
@@ -118,7 +132,7 @@ const AI = (() => {
     const st = await pengaturan();
     if (!st.apiKey) return { mode: 'demo', data: demoPsikotes(app.psikotes) };
     const { json } = await panggil(st, {
-      instructions: `Kamu psikolog seleksi. Rangkum karakter pendaftar dari jawaban psikotes situasional 12 Karakter Kebhayangkaraan. Perhatikan apakah alasan essay selaras dengan pilihan, dan apakah ada pola jawaban asal atau jawaban "normatif" yang alasannya dangkal.
+      instructions: `Kamu psikolog seleksi. Rangkum karakter pendaftar dari jawaban PPIK (tes sikap situasional 12 Karakter Kebhayangkaraan). Perhatikan apakah alasan essay selaras dengan pilihan, dan apakah ada pola jawaban asal atau jawaban "normatif" yang alasannya dangkal.
 ${ATURAN}
 Skema JSON:
 {"ringkasan_karakter":"3-5 kalimat","kekuatan":["..."],"area_perhatian":["..."],"konsistensi":"1-3 kalimat, sebut ID soal yang janggal bila ada","catatan_dimensi":[{"kode":"BRA","catatan":"1 kalimat"}],"kesesuaian":"tinggi|sedang|rendah"}`,
@@ -154,9 +168,7 @@ Skema JSON:
   // ---------- Sosial media ----------
 
   function teksSosmed(user, s, jumlahGambar, webSearch) {
-    const akun = [
-      ['Instagram', s.instagram], ['TikTok', s.tiktok], ['Facebook', s.facebook], ['X/Twitter', s.x],
-    ].filter(([, v]) => v).map(([p, v]) => `- ${p}: ${v}`).join('\n') || '- (tidak ada)';
+    const akun = PLATFORM_SOSMED.flatMap(([k, label]) => akunSosmed(s, k).map(v => `- ${label}: ${v}`)).join('\n') || '- (tidak ada)';
     return `Nama pendaftar: ${user.nama}
 Email: ${s.email || '-'}
 Akun media sosial yang dilampirkan:
@@ -211,10 +223,10 @@ Skema JSON:
 
   // Mode demo hanya mencocokkan kata kunci pada username, supaya alur hijau/kuning/merah bisa dicoba tanpa API key.
   function demoSosmed(s) {
-    const teks = [s.instagram, s.tiktok, s.facebook, s.x, s.lainnya, s.email].join(' ').toLowerCase();
+    const teks = [...PLATFORM_SOSMED.flatMap(([k]) => akunSosmed(s, k)), s.lainnya, s.email].join(' ').toLowerCase();
     const merah = ['sajam', 'narkoba', 'judi', 'begal', 'tawuran'].filter(k => teks.includes(k));
     const kuning = ['miras', 'mabuk', 'party', 'drift'].filter(k => teks.includes(k));
-    const adaData = [s.instagram, s.tiktok, s.facebook, s.x, s.lainnya].some(Boolean) || (s.fileIds || []).length > 0;
+    const adaData = PLATFORM_SOSMED.some(([k]) => akunSosmed(s, k).length) || Boolean(s.lainnya) || (s.fileIds || []).length > 0;
     const temuan = [
       ...merah.map(k => ({ kategori: 'Kata kunci (demo)', deskripsi: `Data memuat kata "${k}".`, sumber: 'Input pendaftar', tingkat: 'tinggi' })),
       ...kuning.map(k => ({ kategori: 'Kata kunci (demo)', deskripsi: `Data memuat kata "${k}".`, sumber: 'Input pendaftar', tingkat: 'sedang' })),
@@ -237,13 +249,13 @@ Skema JSON:
     const so = app.aiSosmed?.data;
     if (!st.apiKey) return { mode: 'demo', data: demoAkhir(app.psikotes.total, ps, so) };
     const { json } = await panggil(st, {
-      instructions: `Kamu menyusun rangkuman akhir untuk admin seleksi calon anggota Polri dengan menggabungkan hasil psikotes dan pemeriksaan media sosial.
+      instructions: `Kamu menyusun rangkuman akhir untuk admin seleksi calon anggota Polri dengan menggabungkan hasil PPIK (tes sikap 12 Karakter Kebhayangkaraan) dan pemeriksaan media sosial.
 Status akhir: "hijau" = layak dilanjutkan, "kuning" = perlu klarifikasi atau wawancara mendalam, "merah" = tidak disarankan lolos. Status akhir tidak boleh lebih baik dari status media sosial jika status media sosial "merah" dengan bukti kuat.
-Pedoman skor psikotes: di bawah 40% dengan pilihan yang konsisten bertentangan dengan karakter Bhayangkara (mis. melanggar aturan, mementingkan diri, tidak jujur) = "merah"; 80% atau lebih dengan alasan yang wajar dan media sosial "hijau" = "hijau"; selebihnya nilai sesuai bukti.
+Pedoman skor PPIK: di bawah 40% dengan pilihan yang konsisten bertentangan dengan karakter Bhayangkara (mis. melanggar aturan, mementingkan diri, tidak jujur) = "merah"; 80% atau lebih dengan alasan yang wajar dan media sosial "hijau" = "hijau"; selebihnya nilai sesuai bukti.
 ${ATURAN}
 Skema JSON:
 {"status":"hijau|kuning|merah","ringkasan":"3-5 kalimat","alasan":["..."],"rekomendasi_admin":"1-3 kalimat","pertanyaan_wawancara":["3-5 pertanyaan klarifikasi"]}`,
-      content: [{ type: 'text', text: `HASIL PSIKOTES (skor total ${app.psikotes.total}%):\n${JSON.stringify(ps, null, 1)}\n\nHASIL MEDIA SOSIAL:\n${JSON.stringify(so, null, 1)}` }],
+      content: [{ type: 'text', text: `HASIL PPIK (skor total ${app.psikotes.total}%):\n${JSON.stringify(ps, null, 1)}\n\nHASIL MEDIA SOSIAL:\n${JSON.stringify(so, null, 1)}` }],
     });
     return {
       mode: 'ai',
@@ -264,8 +276,8 @@ Skema JSON:
     const status = [dariSkor, so?.status || 'kuning'].sort((a, b) => urutan[b] - urutan[a])[0];
     return {
       status,
-      ringkasan: `Mode demo: status akhir diambil dari yang paling berat antara skor psikotes (${total}% → ${dariSkor}) dan status media sosial (${so?.status || 'belum ada'}).`,
-      alasan: [`Skor psikotes ${total}%.`, `Status media sosial: ${so?.status || 'belum ada'}.`, ...(ps?.area_perhatian || []).map(a => `Perlu perhatian: ${a}`)],
+      ringkasan: `Mode demo: status akhir diambil dari yang paling berat antara skor PPIK (${total}% → ${dariSkor}) dan status media sosial (${so?.status || 'belum ada'}).`,
+      alasan: [`Skor PPIK ${total}%.`, `Status media sosial: ${so?.status || 'belum ada'}.`, ...(ps?.area_perhatian || []).map(a => `Perlu perhatian: ${a}`)],
       rekomendasi_admin: 'Periksa jawaban dan bukti secara manual. Hasil mode demo bukan analisis AI.',
       pertanyaan_wawancara: [],
     };
@@ -375,33 +387,51 @@ Skema JSON:
   }
 
   // laporan(teks): progres untuk layar Scan. Hasilnya berbentuk sama dengan hasil agen/server.py.
+  // akunIG: satu username atau daftar username (pendaftar bisa punya lebih dari satu akun); semuanya dinilai dalam satu permintaan Claude.
   // baru = true: selalu scrape ulang dari Instagram walau data lama masih tersimpan di Apify.
-  async function periksaApify(username, maks, laporan = () => {}, { baru = false } = {}) {
+  async function periksaApify(akunIG, maks, laporan = () => {}, { baru = false } = {}) {
     const st = await pengaturan();
     if (!st.apifyToken) throw new Error('Token Apify belum diisi di Pengaturan.');
     if (!st.apiKey) throw new Error('API key Claude belum diisi di Pengaturan.');
-    let tersimpan = null;
-    if (!baru) {
-      laporan(`Apify mengambil data tersimpan @${username}`);
-      tersimpan = await datasetApifyTersimpan(st.apifyToken, username, maks).catch(() => null);
+    const daftarAkun = [...new Set((Array.isArray(akunIG) ? akunIG : [akunIG]).map(usernameIG).filter(Boolean))];
+    if (!daftarAkun.length) throw new Error('Pendaftar tidak mengisi akun Instagram.');
+    const postingan = [], gagal = [], waktuData = [];
+    let semuaTersimpan = true;
+    for (const username of daftarAkun) {
+      let tersimpan = null;
+      if (!baru) {
+        laporan(`Apify mengambil data tersimpan @${username}`);
+        tersimpan = await datasetApifyTersimpan(st.apifyToken, username, maks).catch(() => null);
+      }
+      if (!tersimpan) laporan(`Apify mengambil maks. ${maks} postingan @${username}`);
+      try {
+        const milik = uraiPostinganApify(tersimpan ? tersimpan.items : await scrapeApify(st.apifyToken, username, maks));
+        postingan.push(...milik.map(p => ({ ...p, akun: username })));
+        if (!tersimpan) semuaTersimpan = false;
+        waktuData.push(tersimpan ? tersimpan.waktu : new Date().toISOString());
+      } catch (err) {
+        // Satu akun gagal (mis. private) tidak menggagalkan akun lain. Bila hanya satu akun, galatnya diteruskan seperti dulu.
+        if (daftarAkun.length === 1) throw err;
+        gagal.push(`@${username} (${err.message})`);
+      }
     }
-    if (!tersimpan) laporan(`Apify mengambil maks. ${maks} postingan @${username}`);
-    const postingan = uraiPostinganApify(tersimpan ? tersimpan.items : await scrapeApify(st.apifyToken, username, maks));
-    const sumberData = tersimpan ? { dariSimpanan: true, waktuData: tersimpan.waktu } : { dariSimpanan: false, waktuData: new Date().toISOString() };
+    const sumberData = { dariSimpanan: semuaTersimpan && waktuData.length > 0, waktuData: waktuData.sort()[0] || new Date().toISOString() };
+    const daftarTeks = daftarAkun.map(u => `@${u}`).join(', ');
+    const catatanGagal = gagal.length ? `Gagal diambil: ${gagal.join('; ')}.` : '';
     if (!postingan.length) {
       return {
         mode: 'apify', model: null, postingan: [], ...sumberData,
-        data: { status: 'kuning', ringkasan: `Apify tidak menemukan postingan untuk @${username}.`, cakupan: 'Halaman profil.', temuan: [],
-          keterbatasan: 'Akun mungkin private, tidak punya postingan, atau username salah.' },
+        data: { status: 'kuning', ringkasan: `Apify tidak menemukan postingan untuk ${daftarTeks}.`, cakupan: 'Halaman profil.', temuan: [],
+          keterbatasan: ['Akun mungkin private, tidak punya postingan, atau username salah.', catatanGagal].filter(Boolean).join(' ') },
       };
     }
 
-    const content = [{ type: 'text', text: `Akun Instagram pendaftar: @${username}\nJumlah postingan yang diambil: ${postingan.length} (terbaru lebih dulu).` }];
+    const content = [{ type: 'text', text: `Akun Instagram pendaftar (${daftarAkun.length}): ${daftarTeks}\nJumlah postingan yang diambil: ${postingan.length} (terbaru lebih dulu, per akun).${catatanGagal ? `\n${catatanGagal}` : ''}` }];
     let jumlahFoto = 0;
     for (const [i, p] of postingan.entries()) {
       laporan(`Mengunduh foto postingan ${i + 1} dari ${postingan.length}`);
-      const komentar = p.komentar.map(k => `  - ${String(k.oleh || '').toLowerCase() === username.toLowerCase() ? 'PENDAFTAR' : `@${k.oleh}`}: ${k.teks}`).join('\n') || '  (tidak ada)';
-      content.push({ type: 'text', text: `\nPostingan ${i + 1}: ${p.url}\nTanggal: ${p.tanggal || '-'}\nJenis: ${p.jenis || '-'}\nSuka: ${p.suka}, komentar: ${p.jumlahKomentar}\nLokasi: ${p.lokasi || '-'}\nCaption: ${p.caption || '(kosong)'}\nKomentar terbaru:\n${komentar}` });
+      const komentar = p.komentar.map(k => `  - ${daftarAkun.includes(String(k.oleh || '').toLowerCase()) ? 'PENDAFTAR' : `@${k.oleh}`}: ${k.teks}`).join('\n') || '  (tidak ada)';
+      content.push({ type: 'text', text: `\nPostingan ${i + 1} (akun @${p.akun}): ${p.url}\nTanggal: ${p.tanggal || '-'}\nJenis: ${p.jenis || '-'}\nSuka: ${p.suka}, komentar: ${p.jumlahKomentar}\nLokasi: ${p.lokasi || '-'}\nCaption: ${p.caption || '(kosong)'}\nKomentar terbaru:\n${komentar}` });
       for (const [k, urlFoto] of p.gambar.entries()) {
         if (jumlahFoto >= MAKS_FOTO_APIFY) break;
         let data;
@@ -425,7 +455,7 @@ Skema JSON:
           kategori: String(t.kategori || ''), deskripsi: String(t.deskripsi || ''), sumber: String(t.sumber || ''),
           tingkat: ['rendah', 'sedang', 'tinggi'].includes(t.tingkat) ? t.tingkat : 'sedang',
         })) : [],
-        keterbatasan: String(json.keterbatasan || ''),
+        keterbatasan: [String(json.keterbatasan || ''), catatanGagal].filter(Boolean).join(' '),
       },
     };
   }

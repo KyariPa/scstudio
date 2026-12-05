@@ -60,12 +60,11 @@ function peringatanDini(users, apps, ig) {
   const ganda = (ambil, label) => {
     const peta = new Map();
     for (const u of users) {
-      const v = ambil(u);
-      if (v) peta.set(v, [...(peta.get(v) || []), u]);
+      for (const v of new Set([].concat(ambil(u)).filter(Boolean))) peta.set(v, [...(peta.get(v) || []), u]);
     }
     for (const [v, us] of peta) if (us.length > 1) daftar.push({ tingkat: 'sedang', teks: `${label} sama dipakai ${us.length} pendaftar (${v}): indikasi akun ganda` });
   };
-  ganda(u => String(apps[u.id]?.sosmed?.instagram || '').trim().replace(/^@/, '').toLowerCase(), 'Akun Instagram');
+  ganda(u => akunSosmed(apps[u.id]?.sosmed, 'instagram').map(usernameIG), 'Akun Instagram');
   ganda(u => String(u.hp || '').replace(/\D/g, ''), 'Nomor HP');
   const kuning = users.filter(u => warnaAkhir(apps[u.id]) === 'kuning').length;
   if (kuning) daftar.push({ tingkat: 'sedang', teks: `${kuning} pendaftar berstatus Kuning, perlu klarifikasi` });
@@ -141,7 +140,7 @@ async function viewAdmin() {
   let ig = Object.fromEntries(users.map(u => [u.id, statusCekIG(u.id, apps[u.id])]));
   // Cek otomatis: pendaftar yang belum pernah dicek langsung masuk antrean (yang gagal tetap menunggu tombol manual).
   const otomatis = st.apifyOtomatis && st.apifyToken
-    ? users.filter(u => ig[u.id].kode === 'belum').map(u => ({ userId: u.id, instagram: apps[u.id].sosmed.instagram }))
+    ? users.filter(u => ig[u.id].kode === 'belum').map(u => ({ userId: u.id, instagram: akunSosmed(apps[u.id].sosmed, 'instagram') }))
     : [];
   if (otomatis.length && await antrekanCekIG(otomatis, true)) {
     ig = Object.fromEntries(users.map(u => [u.id, statusCekIG(u.id, apps[u.id])]));
@@ -190,7 +189,7 @@ function tabRingkasan({ users, apps, kode, st, ig, ews }) {
   const corong = [
     ['Daftar', n],
     ['Setuju', ada(a => a?.persetujuan)],
-    ['Psikotes', psikotes],
+    ['PPIK', psikotes],
     ['Medsos', ada(a => a?.sosmed?.dikirim)],
     ['Cek IG', sudahIG],
     ['Rangkum', ada(a => a?.aiAkhir?.status === 'ok')],
@@ -201,7 +200,7 @@ function tabRingkasan({ users, apps, kode, st, ig, ews }) {
   return `
     <div class="kpi-baris">
       ${kartuKpi('Pendaftar', angkaID(n), `${baru} baru 7 hari terakhir`, 'biru', 'naik')}
-      ${kartuKpi('Selesai psikotes', angkaID(psikotes), persen(psikotes), 'hijau', 'naik')}
+      ${kartuKpi('Selesai PPIK', angkaID(psikotes), persen(psikotes), 'hijau', 'naik')}
       ${kartuKpi('Rata-rata pengisian', lama || '-', 'daftar sampai kirim medsos', 'hijau')}
       ${kartuKpi('IG sudah dicek', angkaID(sudahIG), `${users.filter(u => ['belum', 'gagal'].includes(ig[u.id].kode)).length} belum / gagal`, 'hijau')}
       ${kartuKpi('Peringatan EWS', angkaID(ews.length), `${tinggi} perlu tindak lanjut`, 'merah', tinggi ? 'turun' : '')}
@@ -259,9 +258,9 @@ function tabKarakter({ users, apps }) {
     <div class="dasbor-grid grid-karakter">
       <section class="kartu-dasbor">
         <h2>Profil Karakter Kebhayangkaraan</h2>
-        <p class="sub-emas">12 karakter dari psikotes situasional</p>
+        <p class="sub-emas">12 karakter dari PPIK</p>
         ${grafikRadar(rata)}
-        <p class="redup kecil tengah">${kirim.length ? `Rata-rata skor ${kirim.length} kandidat yang sudah mengirim psikotes (skala 0–100)` : 'Belum ada kandidat yang mengirim psikotes.'}</p>
+        <p class="redup kecil tengah">${kirim.length ? `Rata-rata skor ${kirim.length} kandidat yang sudah mengirim PPIK (skala 0–100)` : 'Belum ada kandidat yang mengirim PPIK.'}</p>
         <div class="kelompok-karakter">${KELOMPOK_KARAKTER.map(k => {
           const v = kirim.length ? Math.round(k.kode.reduce((t, c) => t + rata[c], 0) / k.kode.length) : null;
           return `<div style="--warna:${k.warna}"><b>${k.huruf}. ${k.nama}</b><span>${v == null ? 'belum ada data' : `rata-rata ${v}`}</span></div>`;
@@ -296,7 +295,7 @@ function tabKarakter({ users, apps }) {
       <section class="kartu-dasbor">
         <h2>Human-in-the-loop</h2>
         <ol class="hitl">
-          <li><b>AI memberi <u>tanda</u></b><span>medsos, psikotes, dan pola seleksi</span></li>
+          <li><b>AI memberi <u>tanda</u></b><span>medsos, PPIK, dan pola seleksi</span></li>
           <li><b>Panitia memeriksa &amp; memutuskan</b><span>setiap tanda wajib diperiksa manusia</span></li>
           <li><b>Log selisih AI–panitia</b><span>${selisih ? `${selisih} keputusan berbeda dari saran AI` : 'belum ada keputusan yang berbeda dari saran AI'}</span></li>
           <li><b>Audit bias berkala</b><span>oleh pihak independen</span></li>
@@ -335,9 +334,9 @@ function tabDaftar({ users, apps, st, ig }) {
     const w = warnaAkhir(a);
     const s = ig[u.id];
     return `<tr data-warna="${esc(w)}" data-menunggu="${menunggu(a) ? 1 : 0}" data-ig="${s.kode}" data-ambigu="${s.ambigu ? 1 : 0}">
-      <td><a href="#/admin/p/${u.id}"><strong>${esc(u.nama)}</strong></a><div class="redup kecil">${esc(u.email)}${a?.sosmed?.instagram ? ` · ${esc(a.sosmed.instagram)}` : ''}</div></td>
+      <td><a href="#/admin/p/${u.id}"><strong>${esc(u.nama)}</strong></a><div class="redup kecil">${esc(u.email)}${a?.sosmed?.instagram ? ` · ${akunSosmed(a.sosmed, 'instagram').map(esc).join(', ')}` : ''}</div></td>
       <td data-label="Tahap"><span class="chip ${kelasTahap(a)}">${esc(teksTahap(a))}</span></td>
-      <td data-label="Psikotes">${a?.psikotes?.dikirim ? `<b>${a.psikotes.total}%</b>` : '<span class="redup">-</span>'}</td>
+      <td data-label="PPIK">${a?.psikotes?.dikirim ? `<b>${a.psikotes.total}%</b>` : '<span class="redup">-</span>'}</td>
       <td data-label="Sosmed">${lencana(a?.aiSosmed?.data?.status)}</td>
       <td data-label="Cek IG"><span class="chip ${s.kelas}">${esc(s.teks)}</span>${['tanpa', 'jalan', 'sudah'].includes(s.kode) ? '' : ` <button type="button" class="tombol tombol-tipis tombol-scan" data-scan="${u.id}">Scan</button>`}</td>
       <td data-label="Akhir">${lencana(a?.aiAkhir?.data?.status)}</td>
@@ -371,7 +370,7 @@ function tabDaftar({ users, apps, st, ig }) {
       <button type="button" data-saring="ambigu">Ada postingan ambigu</button>
     </div>
     <div class="tabel-bungkus tabel-kartu tabel-pendaftar"><table>
-    <thead><tr><th>Nama</th><th>Tahap</th><th>Psikotes</th><th>Sosmed</th><th>Cek IG</th><th>Akhir</th></tr></thead>
+    <thead><tr><th>Nama</th><th>Tahap</th><th>PPIK</th><th>Sosmed</th><th>Cek IG</th><th>Akhir</th></tr></thead>
     <tbody>${baris}</tbody></table></div>
     <p class="redup kecil" id="kosongSaring" hidden>Tidak ada pendaftar untuk saringan ini.</p>`;
 }
@@ -396,7 +395,7 @@ function pasangDaftar({ users, apps, ig }) {
   }));
   document.getElementById('cekSemuaIG')?.addEventListener('click', async e => {
     e.currentTarget.disabled = true;
-    const jalan = await antrekanCekIG(belumIG.map(u => ({ userId: u.id, instagram: apps[u.id].sosmed.instagram })));
+    const jalan = await antrekanCekIG(belumIG.map(u => ({ userId: u.id, instagram: akunSosmed(apps[u.id].sosmed, 'instagram') })));
     if (jalan) toast(`${jalan} akun IG masuk antrean Apify.`, 'sukses');
     viewAdmin();
   });
