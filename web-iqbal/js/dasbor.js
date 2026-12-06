@@ -23,11 +23,12 @@ const KELOMPOK_KARAKTER = [
 ];
 
 // Data contoh untuk bagian yang belum ada di prototipe.
+// 15 Polres/Polresta di wilayah Lampung; angkanya tetap ilustrasi, bukan data pendaftar sungguhan.
 const ILUSTRASI_SATUAN = [
-  ['Polresta Kota', 980], ['Polres Kabupaten A', 455], ['Polres Kabupaten B', 420], ['Polres Kabupaten C', 380],
-  ['Polres Kota B', 352], ['Polres Kabupaten D', 310], ['Polres Kabupaten E', 270], ['Polres Kabupaten F', 260],
-  ['Polres Kabupaten G', 250], ['Polres Kabupaten H', 230], ['Polres Kabupaten I', 190], ['Polres Kabupaten J', 160],
-  ['Polres Kabupaten K', 140], ['Polres Kabupaten L', 120], ['Polres Kabupaten M', 95],
+  ['Polresta Bandar Lampung', 980], ['Polres Lampung Tengah', 455], ['Polres Lampung Selatan', 420], ['Polres Lampung Timur', 380],
+  ['Polres Lampung Utara', 352], ['Polres Tanggamus', 310], ['Polres Pringsewu', 270], ['Polres Pesawaran', 260],
+  ['Polres Tulang Bawang', 250], ['Polres Way Kanan', 230], ['Polres Metro', 190], ['Polres Lampung Barat', 160],
+  ['Polres Tulang Bawang Barat', 140], ['Polres Mesuji', 120], ['Polres Pesisir Barat', 95],
 ];
 const ILUSTRASI_QOH = [['2024', 68.2], ['2025', 71.5], ['2026', 74.9]];
 const ILUSTRASI_WAWANCARA = [['Integritas', 78, 'var(--grafik-navy)'], ['Pengabdian', 80, 'var(--emas)'], ['Ketangguhan Kerja', 77, 'var(--hijau)'], ['Pelayanan', 72, 'var(--ungu)']];

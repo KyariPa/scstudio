@@ -753,7 +753,7 @@ main.lebar { max-width: 1440px; }
 /* Batang datar */
 .grafik-batang { display: grid; gap: 7px; margin: 6px 0 10px; }
 .gb-baris { display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; align-items: center; gap: 10px; font-size: .84rem; }
-.gb-label { text-align: right; color: var(--tinta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gb-label { text-align: right; color: var(--tinta); line-height: 1.2; overflow-wrap: anywhere; } /* nama Polres panjang turun ke baris kedua, tidak terpotong */
 .gb-jalur { height: 16px; background: var(--latar-2); border-radius: 4px; overflow: hidden; }
 .gb-jalur i { display: block; height: 100%; border-radius: 4px; transform-origin: left; animation: tumbuh-x .9s cubic-bezier(.2, .8, .2, 1) both; }
 .gb-baris b { font-size: .82rem; min-width: 2.4em; }
