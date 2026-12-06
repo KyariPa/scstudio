@@ -19,7 +19,7 @@ const usernameIG = v => {
 
 const AI = (() => {
   const DEFAULT = { apiKey: '', model: 'claude-opus-5-5', webSearch: true, tampilkanRingkasanKePendaftar: true, agenUrl: 'http://localhost:8001',
-    apifyToken: '', apifyMaks: 50, apifyOtomatis: false, namaSatuan: 'Polda (contoh)', periode: 'Bintara T.A. 2027', kuota: 20 };
+    apifyToken: '', apifyMaks: 50, apifyOtomatis: false, namaSatuan: 'Polda Lampung', periode: 'Bintara T.A. 2027', kuota: 20 };
   const STATUS = ['hijau', 'kuning', 'merah'];
   // Model yang menerima fallback otomatis di server saat klasifikasi keamanan menolak permintaan.
   const MODEL_FALLBACK = ['claude-opus-5-5', 'claude-opus-5', 'claude-fable-5-1', 'claude-sonnet-5-5'];
@@ -27,6 +27,7 @@ const AI = (() => {
   async function pengaturan() {
     const st = { ...DEFAULT, ...((await DB.get('kv', 'settings')) || {}) };
     if (/^gpt|^o\d/i.test(st.model)) st.model = DEFAULT.model; // sisa pengaturan zaman OpenAI
+    if (st.namaSatuan === 'Polda (contoh)') st.namaSatuan = DEFAULT.namaSatuan; // nama bawaan lama yang tersimpan di browser
     return st;
   }
 
