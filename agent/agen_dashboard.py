@@ -1609,7 +1609,7 @@ class Master:
             self.galat = 'perintah claude tidak ditemukan (PATH atau ~/.local/bin)'
             return False
         os.makedirs(MASTER_DIR, exist_ok=True)
-        cmd = [exe, '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose',
+        cmd = [exe, '-p', '--model', 'claude-opus-5-5', '--effort', 'high', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose',
                '--strict-mcp-config', '--allowedTools', *MASTER_ALAT, '--disallowedTools', *MASTER_LARANG,
                '--append-system-prompt', sistem_master()]
         if self.sesi:
