@@ -741,6 +741,21 @@ body.fokusLayar #kiri,body.fokusLayar #peta,body.fokusLayar #kontrol,body.fokusL
 body.fokusLayar #bKembaliKursi{display:inline-flex}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+/* ═════ Butuh jawabanmu: dialog yang SEDANG terbuka di sesi lain (registry 'waiting'), tombol Buka sesi ═════ */
+#perlu .pit.pit-dialog{border-left:3px solid #d8403a;background:rgba(216,64,58,.08)}
+#perlu .pit.pit-dialog:hover{background:rgba(216,64,58,.14)}
+#perlu .jn.jn-dialog{background:#d8403a;color:#fff}
+#perlu .pit.pit-dialog .isi .q{-webkit-line-clamp:4;color:var(--teks1,#2a2016);font-weight:600}
+#perlu .pit .psub{display:block;font-size:10.5px;color:var(--teks3);margin-top:3px}
+#perlu .pit .popsi{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#perlu .pit .popsi span{font-size:10.5px;line-height:1.5;padding:0 7px;border-radius:9px;background:rgba(255,255,255,.8);border:1px solid rgba(120,80,40,.28);color:#4a2e0a}
+#perlu .pit .pbaw{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+#perlu .pit .pbuka{font:700 11.5px/1 system-ui,sans-serif;padding:6px 11px;border-radius:6px;border:0;background:#d8403a;color:#fff;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+#perlu .pit .pbuka:hover{filter:brightness(1.08)}#perlu .pit .pbuka:disabled{opacity:.65;cursor:default}
+#perlu .pit .pket{font-size:10.5px;color:var(--teks3)}
+#perlu.ada-dialog .pkep .jml{background:#d8403a}
+</style>
 </head>
 <body>
 <div id="dunia"></div>
@@ -772,7 +787,7 @@ body.fokusLayar #bKembaliKursi{display:inline-flex}
 <aside id="kanan" class="panel"><button class="tutup" aria-label="Tutup">&times;</button><div id="detail"></div></aside>
 <div id="kontrol" class="panel">
   <button id="bKontrol" title="Sembunyikan tombol (H)" aria-label="Sembunyikan tombol">&#9664;</button><button id="bMaster" title="Buka/tutup Chat Master">Master</button>
-  <button id="bReset">Reset</button><button id="bLabel" class="on">Gelembung</button><button id="bDemo">Demo</button><button id="bWaktu" title="Waktu desa: Nyata (jam komputer), Cepat (1 menit = 1 jam desa), atau dikunci Pagi/Siang/Senja/Malam">Waktu</button><button id="bMusim" title="Ganti musim (Semi -> Panas -> Gugur -> Dingin); bawaan mengikuti bulan">Musim</button><button id="bSuara" title="Suara ambience">Suara: Mati</button><button id="bHemat" title="Kualitas grafis. Hemat: maks 60 fps, tanpa efek, bayangan, rumput &amp; partikel. Normal: bayangan + bloom + tilt-shift, maks 60 fps, resolusi dinamis. Ultra: + ambient occlusion, bayangan tajam, resolusi lebih tinggi.">Grafis: Normal</button>
+  <button id="bReset">Reset</button><button id="bLabel" class="on">Gelembung</button><button id="bDemo">Demo</button><button id="bWaktu" title="Waktu desa: Nyata (jam komputer), Cepat (1 menit = 1 jam desa), atau dikunci Pagi/Siang/Senja/Malam">Waktu</button><button id="bCuaca" title="Cuaca kantor">Cuaca</button><button id="bGedung" title="Latar gedung pencakar langit">Gedung</button><button id="bSuara" title="Suara: musik latar per cuaca + suara alam">Suara: Mati</button><button id="bHemat" title="Kualitas grafis. Hemat: maks 60 fps, tanpa efek, bayangan, rumput &amp; partikel. Normal: bayangan + bloom + tilt-shift, maks 60 fps, resolusi dinamis. Ultra: + ambient occlusion, bayangan tajam, resolusi lebih tinggi.">Grafis: Normal</button>
   <span class="bantu">Drag geser · Scroll zoom · WASD · M peta · H tombol · klik pegawai = kamera mengikuti</span>
 </div>
 <div id="hud" title="Musim, hari, jam kantor (realtime)"></div>
@@ -1485,7 +1500,7 @@ function dekorTepiMezanin(lebar, lubang, xB){ // muka depan mezanin (terlihat da
   const xp = xB + 2.4 + 2.2; if (xp < lebar - 2){ k(2.2, 1.15, 0.08, 0xc8945a, xp, 1.2, 0.05, false); k(2.36, 1.3, 0.05, 0x8a5a32, xp, 1.2, 0.02, false); stickyNote(xp - 0.2, 1.05, 0.12, 0, 77); } }
 function terasTaman(cx, z0, lebar){ // teras luar di ujung lorong samping: rumput, jalan dek berbelok, air mancur, bangku, meja payung, lampu taman, pagar
   const w = 14, x0 = Math.max(0.5, cx - w/2), x1 = Math.min(lebar - 0.5, cx + w/2), z1 = z0 + TAMAN;
-  lantai(x0, z0, x1, z1, TEX.rumputK, 3);
+  KANTOR.matRumputTeras = lantai(x0, z0, x1, z1, TEX.rumputK, 3).material;   // cuaca: rumput bersalju / menguning (k_cuaca.js)
   const dk = (a, b, c, d) => { const m = lantai(a, b, c, d, TEX.dek, 2.2); m.position.y = 0.025; };
   dk(cx - 1.6, z0, cx + 1.6, z0 + 2.4); dk(x0 + 1.2, z0 + 2.4, x1 - 1.2, z0 + 3.8);   // jalan dek: lurus keluar lorong lalu berbelok ke kiri & kanan
   const fx = x0 + 3.0, fz = z0 + 1.4;   // air mancur bundar
@@ -1639,7 +1654,8 @@ function aturKantor(){
   for (const [id, s] of peta) s.pakai = id;
   // agen yang kursinya berubah: lepaskan supaya tempatkan() mengirimnya ke kursi baru
   for (const o of AGEN.values()){ const baru = peta.get(o.id); if (o.slot && o.slot.meja && o.slot !== baru){ o.slot = null; o.faseLead = null; if (o.fase === 'kerja') o.fase = '?';
-    o.laporCEO = false; o.yawPaksa = null; o.lanjut = null; o.setelah = null; if (o.animPaksa === 'laporCEO'){ o.animPaksa = null; o.tunggu = 0; } } }   // perjalanan lapor yang terpotong ikut dibatalkan
+    o.laporCEO = false; o.yawPaksa = null; o.lanjut = null; o.setelah = null; if (o.animPaksa === 'laporCEO' || o.animPaksa === 'kopi'){ o.animPaksa = null; o.tunggu = 0; }   // perjalanan lapor / ngopi yang terpotong ikut dibatalkan
+    if (o.santai){ o.santai = false; SANTAI.tujuan.delete(o.id); lepasKursiSantai(o); } } }   // pindah meja: jalan-jalan santai dimulai ulang dari meja baru
   KANTOR.kursiId = peta;
 }
 function areaLead(a){ return 'Meja'; }
@@ -1708,11 +1724,11 @@ function kanvasAwan(){ return kanvas(128, 64, (x, w, h) => { for (const [cx, cy,
 TEX.awan = tekstur(kanvasAwan());
 function bangunGedung({lebar, zUtara, zDepan, teras}){
   if (GEDUNG.grup){ scene.remove(GEDUNG.grup); GEDUNG.grup.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material !== GEDUNG.mat && !GEDUNG.kabut.includes(m.material)) m.material.dispose && m.material.dispose(); }); }
-  const G = new THREE.Group(); G.userData.dinamis = true; scene.add(G); GEDUNG.grup = G; GEDUNG.awan = [];
+  const G = new THREE.Group(); G.userData.dinamis = true; G.visible = GEDUNG.tampil !== false; scene.add(G); GEDUNG.grup = G; GEDUNG.awan = [];   // tombol Gedung (k_cuaca.js)
   if (!GEDUNG.mat){ GEDUNG.mat = ps1(new THREE.MeshLambertMaterial({map: TEX.fasad, emissive: 0xffffff, emissiveMap: TEX.fasadNyala, emissiveIntensity: 0, vertexColors: true}), 'tanah'); GEDUNG.mat.userData.mulus = {roughness: 0.2, metalness: 0.35}; }   // Render mulus: kaca menara memantul
   const geos = [], y0 = -0.6 - TINGGI_MENARA;
   // badan menara di bawah lantai kantor (+ badan di bawah taman langit), slab tepi lantai menonjol sedikit
-  const x0 = -0.3, x1 = lebar + 0.15, z0 = zUtara - 0.3, z1 = zDepan + 0.15;
+  const x0 = -0.3, x1 = lebar + 0.15, z0 = zUtara - 0.3, z1 = zDepan + 0.15; GEDUNG.tapak = {x0, x1, z0, z1, teras};   // partikel cuaca tidak jatuh di dalam gedung
   geos.push(balokFasad(x1 - x0, TINGGI_MENARA, z1 - z0, (x0 + x1)/2, y0, (z0 + z1)/2, 0xffffff));
   if (teras) geos.push(balokFasad(teras.x1 - teras.x0 + 0.3, TINGGI_MENARA, teras.z1 - zDepan + 0.15, (teras.x0 + teras.x1)/2, y0, (zDepan + teras.z1 + 0.15)/2, 0xffffff));
   const slab = (ax, az, bx, bz) => geos.push(balokFasad(bx - ax, 0.6, bz - az, (ax + bx)/2, -0.62, (az + bz)/2, 0xf4f6f8, true));   // puncak slab y -0,02: DI BAWAH lantai (y 0,01), jangan menutupinya
@@ -1821,6 +1837,273 @@ function cahayaMulus(){
   const k = 1 - n*0.1; for (const s of MULUS.peta.values()) s.envMapIntensity = ((s.userData.asli.userData.mulus || {}).env ?? ENV_MULUS)*k;
 }
 HIDUP.push((t, dt) => { if (!MULUS.aktif) return; sinkronMulus(); MULUS.tSapu -= dt || 0.016; if (MULUS.tSapu <= 0){ MULUS.tSapu = 0.6; sapuMulus(); } });
+
+// ═════ CUACA (Cerah / Hujan / Panas / Salju / Gugur) + saklar latar GEDUNG ═════
+// Tombol Cuaca menggantikan tombol Musim (musim ikut cuaca: panas = musim panas, salju = dingin, gugur = gugur, cerah & hujan = semi).
+// Partikel cuaca hanya di LUAR tapak gedung (kantor cutaway tanpa atap: hujan di dalam ruangan terlihat aneh) dan di taman langit;
+// wilayahnya mengikuti kamera. Cahaya, langit, kabut, awan bergeser halus lewat faktor CUACA.f (0..1 per jenis), kilat sesekali saat hujan.
+// Tombol Gedung: On = menara kaca + kota + kabut + awan (k_gedung.js); Off = ruangan saja di latar pastel seperti dulu.
+const CUACA_PILIH = ['cerah', 'hujan', 'panas', 'salju', 'gugur'], NAMA_CUACA = {cerah: 'Cerah', hujan: 'Hujan', panas: 'Panas', salju: 'Salju', gugur: 'Gugur'};
+const MUSIM_CUACA = {cerah: 'semi', hujan: 'semi', panas: 'panas', salju: 'dingin', gugur: 'gugur'};
+const CUACA = {jenis: 'cerah', f: {hujan: 0, panas: 0, salju: 0, gugur: 0}, kilat: 0, tKilat: 8, p: {}};
+// ── partikel: hujan = garis, salju/daun/kilau = papan menghadap kamera (InstancedMesh, matriks dihitung tiap frame) ──
+function kanvasBulat(warnaDalam, warnaLuar){ return kanvas(32, 32, (x, w, h) => { const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, warnaDalam); g.addColorStop(0.55, warnaLuar); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }); }
+function kanvasDaun(){ return kanvas(32, 32, (x, w, h) => { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(16, 2); x.bezierCurveTo(30, 9, 27, 24, 16, 30); x.bezierCurveTo(5, 24, 2, 9, 16, 2); x.fill();
+  x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(16, 4); x.lineTo(16, 29); x.stroke(); }); }
+const _dum = new THREE.Object3D(), _qKam = new THREE.Quaternion(), _qPutar = new THREE.Quaternion(), _sumbuZ = new THREE.Vector3(0, 0, 1);
+function buatPartikel(){
+  const P = CUACA.p, grup = new THREE.Group(); grup.userData.dinamis = true; scene.add(grup); P.grup = grup;
+  // hujan: 3000 garis miring sedikit
+  const nH = 3000, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nH*6), 3));
+  P.hujan = {n: nH, d: new Float32Array(nH*3), mesh: new THREE.LineSegments(g, new THREE.LineBasicMaterial({color: 0xd4e8ff, transparent: true, opacity: 0, depthWrite: false, fog: false}))};
+  P.hujan.mesh.frustumCulled = false; P.hujan.mesh.renderOrder = 4; grup.add(P.hujan.mesh);
+  const papan = (n, tex, ukuran, warnaAcak, tambah = false) => { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: tex, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, fog: false, blending: tambah ? THREE.AdditiveBlending : THREE.NormalBlending}), n);
+    m.frustumCulled = false; m.renderOrder = 4; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); grup.add(m);
+    if (warnaAcak){ const c = new THREE.Color(); for (let i = 0; i < n; i++) m.setColorAt(i, c.setHex(warnaAcak[i % warnaAcak.length])); m.instanceColor.needsUpdate = true; }
+    return {n, mesh: m, d: new Float32Array(n*3), u: new Float32Array(n), fase: new Float32Array(n).map(() => Math.random()*6.28), ukuran}; };
+  P.salju = papan(1300, tekstur(kanvasBulat('rgba(255,255,255,1)', 'rgba(255,255,255,.8)')), [0.2, 0.42]);
+  P.gugur = papan(340, tekstur(kanvasDaun()), [0.55, 0.9], [0xd4812c, 0xe0a030, 0xc0502a, 0xb86a2a, 0xe8c050, 0x9a5a2a]);
+  P.panas = papan(220, tekstur(kanvasBulat('rgba(255,250,220,1)', 'rgba(255,220,140,.5)')), [0.25, 0.55], null, true);
+  for (const k of ['hujan', 'salju', 'gugur', 'panas']){ const q = P[k]; for (let i = 0; i < q.n; i++) lahirPartikel(k, q, i, true); }
+}
+// wilayah partikel: kotak di sekitar titik pusat kamera, di luar tapak gedung (kecuali taman langit)
+function wilayahPartikel(){ const a = innerWidth/Math.max(1, innerHeight), r = MODE_POV ? 40 : Math.min(75, (VIEW/kam.zoom)*Math.max(1, a)*0.7 + 10); return {cx: kam.target.x, cz: kam.target.z, r}; }
+function diDalamGedung(x, z){ const T = GEDUNG.tapak; if (!T) return false;
+  const dalam = x > T.x0 - 0.4 && x < T.x1 + 0.4 && z > T.z0 - 0.4 && z < T.z1 + 0.4; if (!dalam) return false;
+  return !(T.teras && x > T.teras.x0 && x < T.teras.x1 && z > T.z1 - 0.1); }
+// partikel di depan gedung yang (dari kamera isometrik) jatuh tepat di atas lantai kantor disembunyikan: kantor terbaca beratap,
+// hujan/salju/daun hanya terlihat di sekeliling gedung & di depan fasad. Titik lantai yang tertutup = (x, z) digeser y/tan(el) menjauhi kamera.
+function menutupiGedung(x, y, z){ if (MODE_POV || y <= 0) return false; const d = y/Math.tan(kam.el); return diDalamGedung(x - Math.sin(kam.az)*d, z - Math.cos(kam.az)*d); }
+function lahirPartikel(k, q, i, awal = false){
+  const W = wilayahPartikel(); let x = 0, z = 0;
+  for (let c = 0; c < 6; c++){ x = W.cx + (Math.random()*2 - 1)*W.r; z = W.cz + (Math.random()*2 - 1)*W.r; if (!diDalamGedung(x, z)) break; }
+  const yAtas = k === 'hujan' ? 26 : 18, y = awal ? -30 + Math.random()*(yAtas + 30) : yAtas + Math.random()*6;
+  q.d[i*3] = x; q.d[i*3 + 1] = y; q.d[i*3 + 2] = z; if (q.u) q.u[i] = q.ukuran[0] + Math.random()*(q.ukuran[1] - q.ukuran[0]);
+}
+function gerakPartikel(dt, t){
+  const P = CUACA.p, W = wilayahPartikel(), luar = (x, z) => Math.abs(x - W.cx) > W.r*1.15 || Math.abs(z - W.cz) > W.r*1.15;
+  camera.getWorldQuaternion(_qKam);
+  // hujan: jatuh cepat, sedikit miring tertiup angin
+  { const q = P.hujan, f = CUACA.f.hujan; q.mesh.visible = f > 0.01; q.mesh.material.opacity = 0.7*f;
+    if (q.mesh.visible){ const pos = q.mesh.geometry.attributes.position.array;
+      for (let i = 0; i < q.n; i++){ let y = q.d[i*3 + 1] - dt*30; q.d[i*3] += dt*2.2; q.d[i*3 + 1] = y;
+        if (y < -32 || luar(q.d[i*3], q.d[i*3 + 2]) || diDalamGedung(q.d[i*3], q.d[i*3 + 2]) && y < 12) lahirPartikel('hujan', q, i);
+        const x = q.d[i*3], z = q.d[i*3 + 2]; y = q.d[i*3 + 1]; const ada = !menutupiGedung(x, y, z); pos[i*6] = x; pos[i*6 + 1] = y; pos[i*6 + 2] = z; pos[i*6 + 3] = ada ? x - 0.1 : x; pos[i*6 + 4] = ada ? y + 1.4 : y; pos[i*6 + 5] = z; }
+      q.mesh.geometry.attributes.position.needsUpdate = true; } }
+  // papan: salju melayang pelan bergoyang, daun berputar & terayun, kilau panas naik pelan
+  const papan = (k, fn) => { const q = P[k], f = CUACA.f[k]; q.mesh.visible = f > 0.01; q.mesh.material.opacity = (k === 'panas' ? 0.75 : 0.95)*f; if (!q.mesh.visible) return;
+    for (let i = 0; i < q.n; i++){ fn(q, i); if (q.d[i*3 + 1] < -32 || q.d[i*3 + 1] > 30 || luar(q.d[i*3], q.d[i*3 + 2]) || q.d[i*3 + 1] < 9 && diDalamGedung(q.d[i*3], q.d[i*3 + 2])) lahirPartikel(k, q, i);
+      _dum.position.set(q.d[i*3], q.d[i*3 + 1], q.d[i*3 + 2]); _dum.quaternion.copy(_qKam);
+      if (k === 'gugur'){ _qPutar.setFromAxisAngle(_sumbuZ, q.fase[i] + t*1.7); _dum.quaternion.multiply(_qPutar); _dum.scale.set(q.u[i]*Math.cos(t*2.3 + q.fase[i]), q.u[i]*0.7, 1); }
+      else _dum.scale.set(q.u[i], q.u[i], 1);
+      if (menutupiGedung(q.d[i*3], q.d[i*3 + 1], q.d[i*3 + 2])) _dum.scale.set(0, 0, 0);
+      _dum.updateMatrix(); q.mesh.setMatrixAt(i, _dum.matrix); }
+    q.mesh.instanceMatrix.needsUpdate = true; };
+  papan('salju', (q, i) => { q.d[i*3 + 1] -= dt*(1.1 + q.u[i]*2); q.d[i*3] += dt*(0.5 + Math.sin(t*0.9 + q.fase[i])*0.6); q.d[i*3 + 2] += dt*Math.cos(t*0.7 + q.fase[i])*0.4; });
+  papan('gugur', (q, i) => { q.d[i*3 + 1] -= dt*1.6; q.d[i*3] += dt*(1.4 + Math.sin(t*1.3 + q.fase[i])*1.8); q.d[i*3 + 2] += dt*Math.sin(t*0.8 + q.fase[i]*2)*1.2; });
+  papan('panas', (q, i) => { q.d[i*3 + 1] += dt*(0.35 + Math.sin(t + q.fase[i])*0.2); q.d[i*3] += dt*Math.sin(t*0.5 + q.fase[i])*0.3; });
+}
+// ── cahaya & warna per cuaca (dipanggil di akhir atmosfer) ──
+const _rumputGugur = new THREE.Color(0xf0c070), _abuHujan = new THREE.Color(0x7d8a9a), _langitSalju = new THREE.Color(0xd2dde8), _sunPanas = new THREE.Color(0xffd89a), _sunSalju = new THREE.Color(0xdce6ff), _sunGugur = new THREE.Color(0xffc488), _langitPanas = new THREE.Color(0x4aa8f0), _langitGugur = new THREE.Color(0xe8c49a), _putihC = new THREE.Color(0xffffff);
+function cuacaCahaya(){
+  const f = CUACA.f;
+  matahari.intensity *= Math.max(0.15, 1 - f.hujan*0.7 - f.salju*0.3 + f.panas*0.2);
+  lampuPlafon.intensity += f.hujan*0.75 + f.salju*0.35; hemi.intensity += f.hujan*0.15;   // langit gelap: lampu kantor dinyalakan, ruangan tetap terang
+  matahari.color.lerp(_sunPanas, f.panas*0.35).lerp(_sunSalju, f.salju*0.45).lerp(_sunGugur, f.gugur*0.3);
+  hemi.color.lerp(_abuHujan, f.hujan*0.35).lerp(_sunSalju, f.salju*0.25);
+  scene.background.lerp(_abuHujan, f.hujan*0.6).lerp(_langitSalju, f.salju*0.5).lerp(_langitPanas, f.panas*0.25).lerp(_langitGugur, f.gugur*0.2);
+  for (const m of GEDUNG.kabut) m.color.lerp(_abuHujan, f.hujan*0.5).lerp(_langitSalju, f.salju*0.55).lerp(_langitGugur, f.gugur*0.15);
+  for (const s of GEDUNG.awan) s.material.color.lerp(_abuHujan, f.hujan*0.65);
+  if (CUACA.kilat > 0){ const k = CUACA.kilat; ambient.intensity += k*2.2; hemi.intensity += k*1.2; scene.background.lerp(_putihC, k*0.55); for (const m of GEDUNG.kabut) m.color.lerp(_putihC, k*0.4); }
+  const mr = KANTOR.matRumputTeras; if (mr){ mr.color.setRGB(1, 1, 1).lerp(_rumputGugur, f.gugur*0.45); mr.emissive.setRGB(1, 1, 1).multiplyScalar(f.salju*0.55); }   // taman langit: bersalju (emisi putih) / menguning
+}
+// lapisan suasana layar (CSS di atas kanvas, di bawah label & panel): sorot matahari panas, redup hujan, embun salju, cahaya jingga gugur
+const LAPIS_CUACA = {};
+function buatLapisCuaca(){ const w = $('dunia'); if (!w || LAPIS_CUACA.panas) return;
+  const gaya = {panas: 'radial-gradient(circle at 86% 6%, rgba(255,240,180,.75), rgba(255,205,110,.28) 30%, rgba(255,190,90,0) 62%), linear-gradient(rgba(255,210,140,.08), rgba(255,210,140,.08))',
+    hujan: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(24,34,52,.34) 100%), linear-gradient(rgba(40,56,82,.06), rgba(40,56,82,.06))',   // redup di tepi saja, tengah (ruangan) tetap terang
+    salju: 'radial-gradient(ellipse at center, rgba(255,255,255,0) 50%, rgba(232,244,255,.55) 100%), linear-gradient(rgba(220,235,255,.08), rgba(220,235,255,.08))',
+    gugur: 'radial-gradient(circle at 12% 8%, rgba(255,196,120,.5), rgba(255,170,90,.12) 40%, rgba(255,160,80,0) 65%), linear-gradient(rgba(230,160,90,.07), rgba(230,160,90,.07))'};
+  for (const [k, bg] of Object.entries(gaya)){ const d = document.createElement('div'); d.className = 'lapisCuaca'; d.style.cssText = `position:absolute;inset:0;pointer-events:none;opacity:0;background:${bg}`; w.appendChild(d); LAPIS_CUACA[k] = d; } }
+function terapkanCuaca(j, simpan = true){
+  if (!CUACA_PILIH.includes(j)) j = 'cerah'; CUACA.jenis = j; terapkanMusim(MUSIM_CUACA[j]);
+  if (simpan) try { localStorage.setItem('kantorCuaca', j); } catch (e) {}
+  const b = $('bCuaca'); if (b){ b.textContent = 'Cuaca: ' + NAMA_CUACA[j]; b.title = 'Cuaca kantor: ' + NAMA_CUACA[j] + '. Klik: Cerah -> Hujan -> Panas -> Salju -> Gugur (musik latar ikut berganti).'; }
+  if (typeof suaraCuaca === 'function') suaraCuaca(j);
+}
+// ── saklar gedung ──
+function aturGedung(on, simpan = true){
+  GEDUNG.tampil = on; if (GEDUNG.grup) GEDUNG.grup.visible = on;
+  if (simpan) try { localStorage.setItem('kantorGedung', on ? '1' : '0'); } catch (e) {}
+  const b = $('bGedung'); if (b){ b.textContent = 'Gedung: ' + (on ? 'On' : 'Off'); b.classList.toggle('on', !on); b.title = on ? 'Latar gedung pencakar langit (menara kaca, kota, kabut, awan). Klik untuk mematikan: ruangan saja.' : 'Latar gedung mati: ruangan saja di latar polos. Klik untuk menyalakan.'; }
+}
+{ let j = null, g = null; try { j = localStorage.getItem('kantorCuaca'); g = localStorage.getItem('kantorGedung'); } catch (e) {}
+  const hj = /cuaca=(\w+)/.exec(location.hash); if (hj) j = hj[1]; const hg = /gedung=(\w+)/.exec(location.hash); if (hg) g = hg[1] === 'off' ? '0' : '1';
+  GEDUNG.tampil = g !== '0'; CUACA.jenis = CUACA_PILIH.includes(j) ? j : 'cerah'; for (const k in CUACA.f) CUACA.f[k] = k === CUACA.jenis ? 1 : 0; }
+$('bCuaca').onclick = () => terapkanCuaca(CUACA_PILIH[(CUACA_PILIH.indexOf(CUACA.jenis) + 1) % CUACA_PILIH.length]);
+$('bGedung').onclick = () => aturGedung(!GEDUNG.tampil);
+HIDUP.push((t, dt) => { dt = Math.min(dt || 0.016, 0.05);
+  if (!CUACA.p.grup && KANTOR.siap){ buatPartikel(); terapkanCuaca(CUACA.jenis, false); aturGedung(GEDUNG.tampil, false); }
+  for (const k in CUACA.f){ const tuju = k === CUACA.jenis ? 1 : 0; CUACA.f[k] += (tuju - CUACA.f[k])*Math.min(1, dt*0.8); if (Math.abs(tuju - CUACA.f[k]) < 0.002) CUACA.f[k] = tuju; }
+  // kilat: sesekali saat hujan (kilatan ganda), guntur menyusul lewat k_suara.js
+  if (CUACA.f.hujan > 0.6){ CUACA.tKilat -= dt; if (CUACA.tKilat <= 0){ CUACA.tKilat = 9 + Math.random()*18; CUACA.kilat = 1; CUACA.kilat2 = 0.18; if (typeof guntur === 'function') guntur(0.5 + Math.random()*1.6); } }
+  if (CUACA.kilat > 0){ CUACA.kilat = Math.max(0, CUACA.kilat - dt*5); if (CUACA.kilat2 > 0){ CUACA.kilat2 -= dt; if (CUACA.kilat2 <= 0) CUACA.kilat = 0.8; } }
+  if (CUACA.p.grup) gerakPartikel(dt, t);
+  buatLapisCuaca(); for (const k in LAPIS_CUACA){ const v = (CUACA.f[k] || 0).toFixed(2); if (LAPIS_CUACA[k].style.opacity !== v) LAPIS_CUACA[k].style.opacity = v; }
+});
+
+// ═════ SUARA KANTOR: musik latar prosedural per cuaca + suara alam (WebAudio, tanpa file audio) ═════
+// Tombol Suara: Mati -> Musik (musik + suara alam) -> Alam (suara alam saja). Tidak menyala sendiri sebelum ada klik (aturan autoplay
+// browser); pilihan diingat (kantorSuara) dan dinyalakan lagi pada klik/tombol pertama di halaman.
+// Musik: sekuenser not 1/16 dengan lookahead, akor per birama, melodi = motif 2 birama diulang dengan variasi (motif baru tiap 4 birama),
+// instrumen disintesis: kalimba, marimba, rhodes, kotak musik, gitar petik, ukulele, pad/senar, bass, perkusi. Ganti cuaca = silang-pudar.
+//   cerah = kalimba riang + pad lembut + shaker;  hujan = lo-fi rhodes berayun + kick/sikat + kresek piringan hitam
+//   panas = marimba tropis + ukulele + bass petik + clap/shaker;  salju = kotak musik + senar, tanpa perkusi;  gugur = gitar petik arpeggio + sikat
+const MODE_SUARA = ['mati', 'musik', 'alam'], NAMA_SUARA = {mati: 'Mati', musik: 'Musik', alam: 'Alam'};
+const AUDIO = {ctx: null, mode: 'mati', jenis: 'cerah', lagu: null, alam: {}, tKicau: 2, tAngin: 0};
+const LAGU = {
+  cerah: {bpm: 96, akar: 60, tangga: [0, 2, 4, 7, 9], akor: [[0, 4, 7, 11], [-3, 0, 4, 7], [5, 9, 12, 16], [7, 11, 14, 16]], mel: 'kalimba', iring: 'pad', bass: 'bulat', perk: 'shaker', rapat: 0.5, ayun: 0, vol: 2.1},
+  hujan: {bpm: 72, akar: 57, tangga: [0, 3, 5, 7, 10], akor: [[0, 3, 7, 10, 14], [-4, 0, 3, 7], [3, 7, 10, 14], [-2, 2, 5, 7]], mel: 'rhodes', iring: 'rhodes', bass: 'bulat', perk: 'lofi', rapat: 0.32, ayun: 0.14, vol: 2.0},
+  panas: {bpm: 112, akar: 62, tangga: [0, 2, 4, 7, 9], akor: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [9, 12, 16]], mel: 'marimba', iring: 'ukulele', bass: 'petik', perk: 'tropis', rapat: 0.55, ayun: 0.06, vol: 2.3},
+  salju: {bpm: 64, akar: 62, tangga: [0, 2, 4, 7, 9, 11], akor: [[0, 4, 7, 11], [-3, 0, 4, 7], [5, 9, 12, 16], [7, 11, 14]], mel: 'kotak', iring: 'senar', bass: null, perk: null, rapat: 0.4, ayun: 0, vol: 4.2},
+  gugur: {bpm: 84, akar: 52, tangga: [0, 2, 3, 7, 10], akor: [[0, 3, 7, 10], [-4, 0, 3, 7], [3, 7, 10], [-2, 2, 5]], mel: 'gitar', iring: 'arpeg', bass: 'bulat', perk: 'sikat', rapat: 0.38, ayun: 0.08, vol: 2.4},
+};
+const GEMA_INSTR = {kotak: 0.7, rhodes: 0.35, senar: 0.6, kalimba: 0.35, marimba: 0.25, gitar: 0.35, ukulele: 0.18, pad: 0.5, bulat: 0.05, petik: 0.05};
+const hz = m => 440*Math.pow(2, (m - 69)/12);
+function ruangGema(c, detik = 2.6, luruh = 2.4){ const n = Math.floor(c.sampleRate*detik), b = c.createBuffer(2, n, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++){ const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1)*Math.pow(1 - i/n, luruh); }
+  const k = c.createConvolver(); k.buffer = b; return k; }
+function siapkanAudio(ctxUji = null){
+  if (AUDIO.ctx) return true;
+  try { const c = ctxUji || new (window.AudioContext || window.webkitAudioContext)(); AUDIO.ctx = c;
+    AUDIO.master = c.createGain(); AUDIO.master.gain.value = 0.6; AUDIO.master.connect(c.destination);
+    const komp = c.createDynamicsCompressor(); komp.threshold.value = -14; komp.ratio.value = 3; komp.connect(AUDIO.master);   // jaga supaya tidak pecah
+    AUDIO.busMusik = c.createGain(); AUDIO.busMusik.gain.value = 0; AUDIO.busMusik.connect(komp);
+    AUDIO.busAlam = c.createGain(); AUDIO.busAlam.gain.value = 0; AUDIO.busAlam.connect(komp);
+    AUDIO.gema = ruangGema(c); const basah = c.createGain(); basah.gain.value = 0.3; AUDIO.gema.connect(basah); basah.connect(AUDIO.busMusik);
+    AUDIO.derau = (() => { const b = c.createBuffer(1, c.sampleRate*2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1; return b; })();
+    bangunAlam(); return true; } catch (e) { AUDIO.ctx = null; return false; }
+}
+// ── instrumen (satu not = beberapa osilator -> filter -> amplop -> bus lagu + kirim gema) ──
+function suaraNada(L, t, midi, d, v, jenis){
+  const c = AUDIO.ctx, f = hz(midi), out = c.createGain(); out.gain.value = 0; out.connect(L.bus);
+  const kirim = c.createGain(); kirim.gain.value = GEMA_INSTR[jenis] ?? 0.25; out.connect(kirim); kirim.connect(AUDIO.gema);
+  let masuk = out, akhir;
+  const filter = (tipe, fr, q = 0.7) => { const fl = c.createBiquadFilter(); fl.type = tipe; fl.frequency.value = fr; fl.Q.value = q; fl.connect(out); masuk = fl; return fl; };
+  const osc = (tipe, fr, g, detune = 0) => { const o = c.createOscillator(); o.type = tipe; o.frequency.value = fr; o.detune.value = detune; const gg = c.createGain(); gg.gain.value = g; o.connect(gg); gg.connect(masuk); o.start(t); return o; };
+  const petik = (a, puncak, lepas) => { out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(puncak, t + a); out.gain.exponentialRampToValueAtTime(0.0001, t + a + lepas); akhir = t + a + lepas + 0.05; };
+  const tahan = (a, puncak, lepas) => { out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(puncak, t + a); out.gain.setValueAtTime(puncak, t + Math.max(a, d)); out.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a, d) + lepas); akhir = t + Math.max(a, d) + lepas + 0.05; };
+  let os = [];
+  if (jenis === 'kalimba'){ os = [osc('sine', f, 1), osc('sine', f*2.01, 0.22), osc('sine', f*5.4, 0.05)]; petik(0.004, 0.2*v, 1.3); }
+  else if (jenis === 'marimba'){ os = [osc('sine', f, 1), osc('sine', f*4, 0.28), osc('sine', f*10, 0.04)]; petik(0.002, 0.22*v, 0.55); }
+  else if (jenis === 'rhodes'){ filter('lowpass', 2200); const trem = c.createGain(); trem.gain.value = 1; trem.connect(masuk); masuk = trem; const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 4.6; lg.gain.value = 0.18; lfo.connect(lg); lg.connect(trem.gain); lfo.start(t);
+    os = [osc('sine', f, 1), osc('sine', f*2, 0.16), osc('sine', f*3, 0.05), lfo]; petik(0.012, 0.16*v, Math.max(1.6, d*1.2)); }
+  else if (jenis === 'kotak'){ os = [osc('triangle', f*2, 1), osc('sine', f*4, 0.22)]; petik(0.003, 0.11*v, 1.9); }
+  else if (jenis === 'gitar'){ const fl = filter('lowpass', 3000); fl.frequency.setValueAtTime(3000, t); fl.frequency.exponentialRampToValueAtTime(650, t + 0.45); os = [osc('triangle', f, 1), osc('sawtooth', f, 0.22)]; petik(0.003, 0.17*v, 1.1); }
+  else if (jenis === 'ukulele'){ filter('lowpass', 1900); os = [osc('sawtooth', f, 0.6), osc('triangle', f, 1)]; petik(0.004, 0.07*v, 0.32); }
+  else if (jenis === 'pad' || jenis === 'senar'){ filter('lowpass', jenis === 'senar' ? 1500 : 950); os = [osc('sawtooth', f, 0.5, -7), osc('sawtooth', f, 0.5, 7), osc('triangle', f/2, 0.35)]; tahan(jenis === 'senar' ? 0.9 : 0.6, 0.035*v, 1.3); }
+  else if (jenis === 'bulat'){ filter('lowpass', 520); os = [osc('sine', f, 1), osc('triangle', f, 0.35)]; petik(0.012, 0.3*v, Math.min(1.2, d + 0.3)); }
+  else if (jenis === 'petik'){ filter('lowpass', 750); os = [osc('triangle', f, 1), osc('square', f, 0.08)]; petik(0.003, 0.26*v, 0.32); }
+  else return;
+  for (const o of os) o.stop(akhir);
+}
+function perkusi(L, t, jenis, v){
+  const c = AUDIO.ctx, g = c.createGain(); g.connect(L.bus);
+  if (jenis === 'kick'){ const o = c.createOscillator(); o.frequency.setValueAtTime(115, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.16); o.connect(g);
+    g.gain.setValueAtTime(0.45*v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.start(t); o.stop(t + 0.25); return; }
+  const cfg = {snare: ['bandpass', 1800, 0.8, 0.16, 0.2], sikat: ['bandpass', 2600, 0.6, 0.22, 0.09], hat: ['highpass', 7500, 0.7, 0.04, 0.06], shaker: ['bandpass', 6200, 1.2, 0.07, 0.05], clap: ['bandpass', 1300, 1.0, 0.12, 0.17], rim: ['bandpass', 3200, 6, 0.05, 0.1]}[jenis];
+  const n = c.createBufferSource(); n.buffer = AUDIO.derau; const fl = c.createBiquadFilter(); fl.type = cfg[0]; fl.frequency.value = cfg[1]; fl.Q.value = cfg[2]; n.connect(fl); fl.connect(g);
+  g.gain.setValueAtTime(cfg[4]*v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + cfg[3]); n.start(t, Math.random()*1.5); n.stop(t + cfg[3] + 0.02);
+}
+// ── sekuenser ──
+function laguBaru(jenis){ const c = AUDIO.ctx, bus = c.createGain(); bus.gain.value = 0; bus.connect(AUDIO.busMusik); bus.gain.setTargetAtTime(LAGU[jenis].vol, c.currentTime, 0.8);
+  return {jenis, bus, waktu: c.currentTime + 0.15, langkah: 0, motifA: null, motifB: null}; }
+function motifBaru(cfg){ // 32 langkah (2 birama): derajat tangga nada atau null (diam); jalan acak kecil supaya melodis
+  const m = new Array(32).fill(null), n = cfg.tangga.length; let d = n + Math.floor(Math.random()*n);
+  for (let s = 0; s < 32; s += 2){ const kuat = s % 8 === 0; if (Math.random() < (kuat ? cfg.rapat + 0.25 : cfg.rapat)){ d += [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random()*7)]; d = Math.max(1, Math.min(n*2 + 1, d)); m[s] = d; } }
+  if (m[0] === null) m[0] = n; return m; }
+function variasi(m){ const v = m.slice(); for (let s = 24; s < 32; s += 2) if (v[s] !== null && Math.random() < 0.5) v[s] += Math.random() < 0.5 ? -1 : 1; return v; }
+function mainkanLangkah(L, cfg, s, t){
+  const dt16 = 60/cfg.bpm/4, b = Math.floor(s/16), sb = s % 16, ak = cfg.akor[b % cfg.akor.length];
+  if (sb === 0 && (b % 4 === 0 || !L.motifA)){ L.motifA = motifBaru(cfg); L.motifB = variasi(L.motifA); }
+  const motif = (b % 4) < 2 ? L.motifA : L.motifB, ms = (b % 2)*16 + sb;
+  if (cfg.iring === 'pad' || cfg.iring === 'senar'){ if (sb === 0) for (const n of ak) suaraNada(L, t, cfg.akar + n, dt16*16, 0.8, cfg.iring); }
+  else if (cfg.iring === 'rhodes'){ if (sb === 0 || sb === 10) ak.forEach((n, i) => suaraNada(L, t + i*0.008, cfg.akar + n, dt16*(sb ? 6 : 10), sb ? 0.5 : 0.75, 'rhodes')); }
+  else if (cfg.iring === 'ukulele'){ if ([0, 3, 6, 8, 10, 12, 14].includes(sb)) ak.forEach((n, i) => suaraNada(L, t + i*0.012, cfg.akar + n, dt16*2, sb % 4 === 0 ? 1 : 0.6, 'ukulele')); }
+  else if (cfg.iring === 'arpeg'){ if (sb % 2 === 0){ const urut = [0, 1, 2, 3, 2, 1, 0, 2], n = ak[urut[(sb/2) % 8] % ak.length]; suaraNada(L, t, cfg.akar + n + (sb % 8 === 4 ? 12 : 0), dt16*4, 0.6, 'gitar'); } }
+  if (cfg.bass && (sb === 0 || sb === 8 || (cfg.perk === 'tropis' && (sb === 6 || sb === 14)))) suaraNada(L, t, cfg.akar + ak[0] - 12 - (cfg.akar > 58 ? 12 : 0), dt16*(cfg.bass === 'petik' ? 2 : 6), sb === 0 ? 1 : 0.7, cfg.bass);
+  const d = motif[ms]; if (d !== null && d !== undefined){ const n = cfg.tangga.length, midi = cfg.akar + 12 + cfg.tangga[d % n] + 12*Math.floor(d/n);
+    let pj = 2; while (pj < 8 && motif[(ms + pj) % 32] === null) pj += 2; suaraNada(L, t, midi, dt16*pj, 0.85, cfg.mel); }
+  const P = cfg.perk; if (!P) return;
+  if (P === 'lofi'){ if (sb === 0 || sb === 10) perkusi(L, t, 'kick', 0.8); if (sb === 4 || sb === 12) perkusi(L, t, 'sikat', 1); if (sb % 2 === 0) perkusi(L, t, 'hat', sb % 4 === 2 ? 0.7 : 0.4); }
+  else if (P === 'tropis'){ if (sb === 0 || sb === 8) perkusi(L, t, 'kick', 0.7); if (sb === 4 || sb === 12) perkusi(L, t, 'clap', 0.8); perkusi(L, t, 'shaker', sb % 2 ? 0.5 : 0.9); if (sb === 3 || sb === 11) perkusi(L, t, 'rim', 0.6); }
+  else if (P === 'shaker'){ if (sb % 2 === 0) perkusi(L, t, 'shaker', sb % 4 === 0 ? 0.7 : 0.45); if (sb === 0) perkusi(L, t, 'kick', 0.45); }
+  else if (P === 'sikat'){ if (sb % 4 === 2) perkusi(L, t, 'sikat', 0.6); if (sb === 0) perkusi(L, t, 'kick', 0.4); }
+}
+function jadwalMusik(){
+  const c = AUDIO.ctx, L = AUDIO.lagu; if (!c || AUDIO.mode !== 'musik' || !L || c.state !== 'running') return;
+  const cfg = LAGU[L.jenis], dt16 = 60/cfg.bpm/4, depan = document.hidden ? 1.6 : 0.3;   // tab di latar: timer melambat, jadwal lebih jauh ke depan
+  if (L.waktu < c.currentTime - 0.5) L.waktu = c.currentTime + 0.05;
+  while (L.waktu < c.currentTime + depan){ mainkanLangkah(L, cfg, L.langkah, L.waktu); L.waktu += dt16*(L.langkah % 2 ? 1 - cfg.ayun : 1 + cfg.ayun); L.langkah++; }
+}
+setInterval(jadwalMusik, 60);
+function gantiLagu(jenis){ const c = AUDIO.ctx; if (!c) return; const lama = AUDIO.lagu;
+  if (lama){ lama.bus.gain.setTargetAtTime(0, c.currentTime, 0.8); setTimeout(() => lama.bus.disconnect(), 6000); }
+  AUDIO.lagu = laguBaru(jenis); }
+// ── suara alam: lapisan derau berfilter, kekuatannya per cuaca ──
+function lapisDerau(tipe, frek, q){ const c = AUDIO.ctx, n = c.createBufferSource(); n.buffer = AUDIO.derau; n.loop = true; const f = c.createBiquadFilter(); f.type = tipe; f.frequency.value = frek; f.Q.value = q;
+  const g = c.createGain(); g.gain.value = 0; n.connect(f); f.connect(g); g.connect(AUDIO.busAlam); n.start(0, Math.random()*1.5); return {n, f, g}; }
+function bangunAlam(){ const c = AUDIO.ctx, A = AUDIO.alam;
+  A.angin = lapisDerau('lowpass', 420, 0.7);
+  A.hujan = lapisDerau('highpass', 900, 0.5); { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7000; A.hujan.f.disconnect(); A.hujan.f.connect(lp); lp.connect(A.hujan.g); }
+  A.gemuruh = lapisDerau('lowpass', 160, 0.8);
+  A.tonggeret = lapisDerau('bandpass', 5200, 9); { const mod = c.createGain(); mod.gain.value = 0.5; A.tonggeret.f.disconnect(); A.tonggeret.f.connect(mod); mod.connect(A.tonggeret.g);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 23; lg.gain.value = 0.5; lfo.connect(lg); lg.connect(mod.gain); lfo.start(); }   // dengung tonggeret bergetar
+  A.daun = lapisDerau('bandpass', 2800, 1.1);
+}
+const ALAM_TARGET = {cerah: {angin: 0.5}, hujan: {angin: 0.15, hujan: 0.34, gemuruh: 0.16}, panas: {angin: 0.2, tonggeret: 0.35}, salju: {angin: 0.9}, gugur: {angin: 0.55, daun: 0.25}};   // derau berfilter rendah energinya: angka besar = setara
+function aturAlam(){ const c = AUDIO.ctx; if (!c) return; const tg = ALAM_TARGET[AUDIO.jenis] || {};
+  for (const k of ['angin', 'hujan', 'gemuruh', 'tonggeret', 'daun']){ const L = AUDIO.alam[k]; if (L) L.g.gain.setTargetAtTime((tg[k] || 0)*(k === 'tonggeret' && SUASANA.malam > 0.5 ? 0 : 1), c.currentTime, 1.2); } }
+function kicau(malam){ const c = AUDIO.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime;   // burung siang / jangkrik malam
+  o.type = malam ? 'square' : 'sine'; const f0 = malam ? 3600 : 2000 + Math.random()*1400; o.frequency.setValueAtTime(f0, t);
+  for (let i = 0; i < (malam ? 6 : 3); i++) o.frequency.setValueAtTime(f0*(1 + (i % 2)*0.12), t + i*0.07);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(malam ? 0.02 : 0.045, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + (malam ? 0.5 : 0.35));
+  o.connect(g); g.connect(AUDIO.busAlam); o.start(t); o.stop(t + 0.6); }
+function krek(){ const c = AUDIO.ctx, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;   // kresek piringan hitam (lo-fi hujan)
+  n.buffer = AUDIO.derau; f.type = 'highpass'; f.frequency.value = 2500; g.gain.setValueAtTime(0.02 + Math.random()*0.03, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.012);
+  n.connect(f); f.connect(g); g.connect(AUDIO.busMusik); n.start(t, Math.random()*1.5); n.stop(t + 0.02); }
+function guntur(tunda = 1){ const c = AUDIO.ctx; if (!c || AUDIO.mode === 'mati') return; const t = c.currentTime + tunda;   // dipanggil saat kilat (k_cuaca.js)
+  const n = c.createBufferSource(); n.buffer = AUDIO.derau; n.loop = true; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(80, t + 2.6);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.85, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.3);
+  n.connect(f); f.connect(g); g.connect(AUDIO.busAlam); n.start(t); n.stop(t + 3.4); }
+// ── mode & cuaca ──
+function aturSuara(mode, simpan = true){
+  if (mode !== 'mati' && !siapkanAudio()) mode = 'mati';
+  AUDIO.mode = mode; const c = AUDIO.ctx;
+  if (c){ if (mode === 'mati') c.suspend(); else c.resume();
+    AUDIO.busMusik.gain.setTargetAtTime(mode === 'musik' ? 0.42 : 0, c.currentTime, 0.6);
+    AUDIO.busAlam.gain.setTargetAtTime(mode === 'mati' ? 0 : mode === 'musik' ? 0.55 : 0.9, c.currentTime, 0.6);
+    if (mode === 'musik' && (!AUDIO.lagu || AUDIO.lagu.jenis !== AUDIO.jenis)) gantiLagu(AUDIO.jenis);
+    aturAlam(); }
+  if (simpan) try { localStorage.setItem('kantorSuara', mode); } catch (e) {}
+  const b = $('bSuara'); b.textContent = 'Suara: ' + NAMA_SUARA[mode]; b.classList.toggle('on', mode !== 'mati');
+  b.title = mode === 'musik' ? 'Musik latar sesuai cuaca + suara alam. Klik: hanya suara alam.' : mode === 'alam' ? 'Suara alam saja (angin, hujan, burung). Klik: matikan.' : 'Suara mati. Klik: musik latar sesuai cuaca + suara alam.';
+}
+function suaraCuaca(j){ AUDIO.jenis = j; if (!AUDIO.ctx || AUDIO.mode === 'mati') return; if (AUDIO.mode === 'musik') gantiLagu(j); aturAlam(); }
+{ let m = 'mati'; try { m = localStorage.getItem('kantorSuara') || 'mati'; } catch (e) {}
+  AUDIO.jenis = CUACA.jenis; aturSuara('mati', false);
+  if (m === 'musik' || m === 'alam'){ $('bSuara').title = 'Suara (' + NAMA_SUARA[m] + ') menyala pada klik pertama di halaman';   // autoplay diblokir browser sampai ada interaksi
+    const nyalakan = e => { removeEventListener('pointerdown', nyalakan, true); removeEventListener('keydown', nyalakan, true);
+      if (AUDIO.mode === 'mati' && !(e.target && e.target.closest && e.target.closest('#bSuara'))) aturSuara(m, false); };
+    addEventListener('pointerdown', nyalakan, true); addEventListener('keydown', nyalakan, true); } }
+$('bSuara').onclick = () => aturSuara(MODE_SUARA[(MODE_SUARA.indexOf(AUDIO.mode) + 1) % MODE_SUARA.length]);
+HIDUP.push((t, dt) => { const c = AUDIO.ctx; if (!c || AUDIO.mode === 'mati') return; dt = Math.min(dt || 0.016, 0.1); const j = AUDIO.jenis, A = AUDIO.alam;
+  AUDIO.tAngin -= dt; if (AUDIO.tAngin <= 0){ AUDIO.tAngin = 1.5 + Math.random()*3; aturAlam();   // angin berembus naik-turun, daun gemerisik sesekali
+    const tg = (ALAM_TARGET[j] || {}).angin || 0; A.angin.g.gain.setTargetAtTime(tg*(0.6 + Math.random()*0.8), c.currentTime, 1.2); A.angin.f.frequency.setTargetAtTime(300 + Math.random()*350, c.currentTime, 1.5);
+    if (j === 'gugur') A.daun.g.gain.setTargetAtTime(Math.random() < 0.5 ? 0.32 : 0.06, c.currentTime, 0.5); }
+  AUDIO.tKicau -= dt; if (AUDIO.tKicau <= 0){ AUDIO.tKicau = 2 + Math.random()*5; if (j !== 'hujan' && j !== 'salju') kicau(SUASANA.malam > 0.5); }
+  if (AUDIO.mode === 'musik' && j === 'hujan' && Math.random() < dt*6) krek();
+});
 // ═════ ATMOSFER: jam desa (realtime), siang-malam ala HM (langit & cahaya berganti, jendela menyala malam), musim ═════
 const MODE_WAKTU = ['nyata', 'cepat', 'pagi', 'siang', 'senja', 'malam'], JAM_MODE = {pagi: 7.5, siang: 12.5, senja: 18.4, malam: 23};
 const NAMA_WAKTU = {nyata: 'Nyata', cepat: 'Cepat', pagi: 'Pagi', siang: 'Siang', senja: 'Senja', malam: 'Malam'};
@@ -1849,7 +2132,8 @@ function jamDesa(){
   return modeWaktu === 'cepat' ? (Date.now()/60000 + 9) % 24 : JAM_MODE[modeWaktu];
 }
 let jamHalus = null;
-const _bgKantor = new THREE.Color(0xf4e2d6), _lampuKantor = new THREE.Color(0xfff0d8);
+const _bgKantor = new THREE.Color(0xf4e2d6), _lampuKantor = new THREE.Color(0xfff0d8), _putihTint = new THREE.Color(1, 1, 1);
+const lampuPlafon = new THREE.DirectionalLight(0xfff0d8, 0); lampuPlafon.position.set(0, 1, 0); scene.add(lampuPlafon, lampuPlafon.target);   // lampu plafon kantor (malam / hujan / salju)
 const _cW = new THREE.Color();
 function atmosfer(dt){
   const target = jamDesa();
@@ -1861,9 +2145,9 @@ function atmosfer(dt){
   const a = KUNCI_JAM[i], b = KUNCI_JAM[i+1], t = halus(0, 1, (j - a.j)/(b.j - a.j));
   matahari.color.lerpColors(a.sun, b.sun, t); matahari.intensity = campur(a.si, b.si, t);
   hemi.color.lerpColors(a.sky, b.sky, t); hemi.groundColor.lerpColors(a.gnd, b.gnd, t); hemi.intensity = campur(a.hi, b.hi, t); ambient.intensity = campur(a.am, b.am, t);
-  _cW.lerpColors(a.langit, b.langit, t); const pl = PALET[SUASANA.musim].langit; if (SUASANA.malam < 0.05) _cW.set(pl); else if (SUASANA.malam < 0.5) _cW.lerp(new THREE.Color(pl), 1 - SUASANA.malam*2); scene.background.copy(_cW).lerp(_bgKantor, 0.1); warnaGedung(_cW);   // gedung pencakar langit: latar = langit; kabut kota & awan ikut warna langit (k_gedung.js)
+  _cW.lerpColors(a.langit, b.langit, t); const pl = PALET[SUASANA.musim].langit; if (SUASANA.malam < 0.05) _cW.set(pl); else if (SUASANA.malam < 0.5) _cW.lerp(new THREE.Color(pl), 1 - SUASANA.malam*2); if (GEDUNG.tampil !== false) scene.background.copy(_cW).lerp(_bgKantor, 0.1); else scene.background.copy(_bgKantor).lerp(_cW, 0.22); warnaGedung(_cW);   // gedung mati: latar pastel seperti dulu   // gedung pencakar langit: latar = langit; kabut kota & awan ikut warna langit (k_gedung.js)
   if (scene.fog){ const d = (VIEW/kam.zoom/2)/Math.tan(camera.fov*Math.PI/360); scene.fog.color.copy(_cW); const pagi = Math.max(0, 1 - Math.abs(SUASANA.jam - 6.8)/1.8); scene.fog.near = d*(1.6 - pagi*0.7); scene.fog.far = d*(4.0 - pagi*1.6); if (pagi > 0) scene.fog.color.lerp(_kabutPagi, pagi*0.5); }   // kabut tipis; pagi lebih berkabut   // kabut cakrawala relatif jarak kamera
-  PS1.tint.value.setRGB(campur(a.tint[0], b.tint[0], t), campur(a.tint[1], b.tint[1], t), campur(a.tint[2], b.tint[2], t));
+  PS1.tint.value.setRGB(campur(a.tint[0], b.tint[0], t), campur(a.tint[1], b.tint[1], t), campur(a.tint[2], b.tint[2], t)).lerp(_putihTint, 0.65);   // kantor: tint malam PS1 diperlunak (ruangan tetap terang oleh lampu)
   SUASANA.lampu = campur(a.lampu, b.lampu, t); SUASANA.malam = campur(a.malam, b.malam, t);
   const siang = Math.min(1, Math.max(0, (j - 5.5)/1.5)) * Math.min(1, Math.max(0, (20 - j)/1.5));
   const az = 0.9 + (j - 12)/12*1.1, el = 0.35 + Math.max(0, Math.sin((j - 6)/12*Math.PI))*0.8;
@@ -1871,8 +2155,12 @@ function atmosfer(dt){
   matahari.position.copy(ARAH_MATAHARI).multiplyScalar(80);
   for (const k of JENDELA) k.material.emissiveIntensity = SUASANA.lampu*1.4;
   // lampu kantor: ruangan tetap terang di malam hari (lampu plafon), matahari hanya lewat jendela
-  hemi.intensity = Math.max(hemi.intensity, 0.78); ambient.intensity = Math.max(ambient.intensity, 0.4); if (SUASANA.malam > 0.3){ hemi.color.lerp(_lampuKantor, SUASANA.malam*0.7); }
+  // lampu kantor: ruangan tetap terang di malam hari. Hemisphere/ambient diberi batas bawah + LAMPU PLAFON (cahaya lurus ke bawah, tanpa bayangan)
+  // menggantikan matahari yang hilang; langit, kabut, kota di luar tetap gelap sehingga ruangan terasa hangat menyala.
+  hemi.intensity = Math.max(hemi.intensity, 0.78 + SUASANA.malam*0.22); ambient.intensity = Math.max(ambient.intensity, 0.4 + SUASANA.malam*0.15); if (SUASANA.malam > 0.3){ hemi.color.lerp(_lampuKantor, SUASANA.malam*0.7); }
+  lampuPlafon.intensity = SUASANA.malam*1.05;
   cahayaMulus();   // gaya Render mulus: cahaya lingkungan menggantikan sebagian hemisphere/ambient
+  cuacaCahaya();   // cuaca: hujan gelap + kilat, panas hangat, salju dingin pucat, gugur keemasan (k_cuaca.js)
 }
 // suara ambience sederhana (WebAudio prosedural): angin + burung siang / jangkrik malam. Dimatikan sampai tombol ditekan.
 const _kabutPagi = new THREE.Color(0xe8f0f4);
@@ -2582,17 +2870,42 @@ function gambarPerlu(){
   document.title = xs.length ? `(${xs.length}) ${PERLU.judul}` : PERLU.judul;
   if (!xs.length) return;
   el.querySelector('.jml').textContent = xs.length;
-  el.querySelector('.pdaf').innerHTML = xs.map(x => `<div class="pit" data-nama="${esc(x.nama)}" title="${esc(x.nama)}: ${esc(x.teks)}&#10;(klik untuk membuka sesinya di Chat Master)">
+  const nDlg = xs.filter(x => x.jenis === 'dialog').length; el.classList.toggle('ada-dialog', nDlg > 0);
+  el.querySelector('.pkep>span:nth-child(2)').textContent = nDlg ? 'Butuh jawabanmu' : 'Perlu jawabanmu';
+  if (nDlg) document.title = `(${xs.length}) Butuh jawabanmu - ${PERLU.judul}`;
+  el.querySelector('.pdaf').innerHTML = xs.map(x => x.jenis === 'dialog' ? pitDialog(x) : `<div class="pit" data-nama="${esc(x.nama)}" title="${esc(x.nama)}: ${esc(x.teks)}&#10;(klik untuk membuka sesinya di Chat Master)">
     <span class="jn jn-${x.jenis}">${x.jenis === 'izin' ? 'izin?' : 'tanya'}</span>
     <span class="isi"><b>${esc(x.nama)}</b> <span class="w">${x.w ? jamChat(x.w) : ''}</span><span class="q">${esc(x.teks)}</span></span>
     <button class="x" data-k="${esc(kunciPerlu(x))}" title="Sembunyikan sampai ada pertanyaan baru" aria-label="Sembunyikan">${IK.tutup}</button></div>`).join('');
 }
+// Kartu dialog: pertanyaan + pilihan dibaca server dari transkrip (AskUserQuestion) / nama alat (izin). TIDAK ada tombol
+// jawab: dialog dijawab user di sesinya; "Buka sesi" memindahkan Claude Desktop ke sesi itu (POST /api/sesi/buka).
+function pitDialog(x){
+  const qs = x.pertanyaan || [], q0 = qs[0], lain = qs.length > 1 ? ` (+${qs.length - 1} pertanyaan lagi)` : '';
+  const ops = q0 && q0.pilihan && q0.pilihan.length ? `<span class="popsi">${q0.pilihan.map(p => `<span>${esc(p)}</span>`).join('')}</span>` : '';
+  const sub = q0 && q0.judul ? `${q0.judul}${q0.multi ? ' · boleh pilih lebih dari satu' : ''}${lain}` : (x.alat && x.alat !== 'AskUserQuestion' ? 'izin alat' : '');
+  return `<div class="pit pit-dialog" data-nama="${esc(x.nama)}" title="${esc(x.nama)}: ${esc(x.teks)}&#10;(jawab di sesi itu; klik kartu = lihat riwayatnya di Chat Master)">
+    <span class="jn jn-dialog">dialog</span>
+    <span class="isi"><b>${esc(x.nama)}</b> <span class="w">${x.w ? jamChat(x.w) : ''}</span><span class="q">${esc(x.teks)}</span>
+      ${sub ? `<span class="psub">${esc(sub)}</span>` : ''}${ops}
+      <span class="pbaw">${x.buka ? `<button type="button" class="pbuka" data-sid="${esc(x.sid)}" title="Pindahkan Claude Desktop ke sesi ${esc(x.nama)}">Buka sesi</button>` : ''}<span class="pket">jawab di sesi itu</span></span></span>
+    <button class="x" data-k="${esc(kunciPerlu(x))}" title="Sembunyikan sampai ada pertanyaan baru" aria-label="Sembunyikan">${IK.tutup}</button></div>`;
+}
+PERLU.dlg = new Set();
 async function ambilPerlu(){
   try { const r = await fetch('/api/master/perlu', {cache:'no-store'}); if (r.ok){ PERLU.item = (await r.json()).item || [];
+    const dlg = PERLU.item.filter(x => x.jenis === 'dialog').map(kunciPerlu);
+    if (dlg.some(k => !PERLU.dlg.has(k) && !PERLU.tutup.has(k))) PERLU.ciut = false;   // dialog baru: buka lipatan supaya tidak kelewatan
+    PERLU.dlg = new Set(dlg);
     const ada = new Set(PERLU.item.map(kunciPerlu)); PERLU.tutup = new Set([...PERLU.tutup].filter(k => ada.has(k)));  // buang kunci basi
     gambarPerlu(); } } catch (e) {}
 }
 $('perlu').addEventListener('click', async e => {
+  const bk = e.target.closest('.pbuka');
+  if (bk){ bk.disabled = true;
+    try { await postMaster('/api/sesi/buka', {id: bk.dataset.sid}); bk.textContent = 'Dibuka di Desktop'; }
+    catch (er){ bk.disabled = false; alert('Gagal membuka sesi: ' + er.message); }
+    return; }
   const x = e.target.closest('.x');
   if (x){ PERLU.tutup.add(x.dataset.k); try { localStorage.setItem('desaPerluTutup', JSON.stringify([...PERLU.tutup])); } catch (e2) {} gambarPerlu(); return; }
   if (e.target.closest('.pkep')){ PERLU.ciut = !PERLU.ciut; try { localStorage.setItem('desaPerluCiut', PERLU.ciut ? '1' : ''); } catch (e2) {} gambarPerlu(); return; }
@@ -2602,7 +2915,7 @@ $('perlu').addEventListener('click', async e => {
   MCHAT.tujuan = it.dataset.nama; MCHAT.lihat = 'riwayat'; MCHAT.riw = null;
   gambarSesi(); gambarChat(true); gambarSaran(); ambilRiwayat();
 });
-setInterval(ambilPerlu, 8000);
+setInterval(ambilPerlu, 5000);   // dialog muncul/hilang dalam ~5-10 dtk
 
 $('mSaran').addEventListener('click', e => {
   if (e.target.closest('.msr-ai')){ MCHAT.aiNyala = !MCHAT.aiNyala; try { localStorage.setItem('desaSaranAI', MCHAT.aiNyala ? '1' : '0'); } catch (e2) {} gambarSaran(); return; }
@@ -3240,6 +3553,7 @@ Object.assign(AKTIVITAS, {cangkul:'Mencangkul', tanam:'Menanam benih', siram:'Me
   pakan:'Memberi pakan', sikatKuda:'Menyikat kuda', kapak:'Membelah kayu', ambilTelur:'Mengambil telur', tebarPakan:'Memberi makan ayam', tulis:'Menulis catatan',
   mancing:'Memancing sambil menunggu balasanmu', santai:'Istirahat di tepi kolam', catatDuduk:'Menulis buku harian', bacaDuduk:'Membaca surat', tidurDuduk:'Terlelap di beranda',
   tidur:'Tidur di ayunan', jalan:'Berjalan', diam:'Berdiri', lapor:'Mengirim hasil ke kotak', teropong:'Mengamati', perintah:'Memberi tugas', menunggu:'Menunggu balasanmu', tunggu:'Menunggu balasanmu', angkat:'Mengangkat hasil'});
+const POSE_DUDUK = new Set(['ketik', 'bacaMeja', 'telepon', 'tidurMeja', 'tungguMeja', 'kopi', 'sapaDuduk', 'santai', 'catatDuduk', 'bacaDuduk', 'tidurDuduk']);
 function sudutLerp(a, b, k){ let d = (b-a) % (Math.PI*2); if (d > Math.PI) d -= Math.PI*2; if (d < -Math.PI) d += Math.PI*2; return a + d*k; }
 const siklus = (t, lama) => (t % lama) / lama;                       // 0..1 berulang
 const naikTurun = (p, puncak = 0.5) => p < puncak ? p/puncak : 1 - (p-puncak)/(1-puncak);   // 0->1->0
@@ -3263,6 +3577,7 @@ function pose(o, dt){
   else if (o.santai && o.slot && o.s.g.position.distanceTo(o.slot.pos) > 0.7) anim = 'diam';   // kantor: sedang jalan-jalan, jauh dari meja = berdiri
   else if (o.fase === 'kedai') anim = 'kopi';   // kantor: istirahat ngopi di pantri
   else anim = a.peran === 'Lead' ? animLead(o, a) : animDari(a);
+  if (POSE_DUDUK.has(anim) && !diTempatDuduk(o.s.g.position)) anim = a && a.status === 'menunggu' ? 'tunggu' : 'diam';   // kantor: pose duduk hanya di kursi/sofa; di lantai = berdiri
   if (anim !== o.animTampil){ o.animTampil = anim; if (o.div) tulisLabel(o); }   // NPC tanpa label
   let eks = 'buka';
   switch (anim){
@@ -3547,10 +3862,17 @@ function jagaJarak(o, dt, arah){
   p.x = nx; p.z = nz; p.y = tinggi(nx, nz);
 }
 // sesudah denah dibangun ulang (ruang melebar, tangga bergeser): jalur lama bisa menembus perabot baru -> hitung ulang; yang terlanjur berdiri di perabot digeser ke lantai lapang
+// tempat duduk sah (kursi pantri, kursi meja kerja/CEO, kursi resepsionis, sofa tamu): boleh jatuh di sel keras (pembulatan sel meja), jangan digeser
+function diTempatDuduk(p){ const T = KANTOR.titikNPC, dekat = q => q && Math.hypot(q.x - p.x, q.z - p.z) < 0.6;
+  return KURSI.some(k => !k.lebih && dekat(k.pos)) || KANTOR.meja.some(k => dekat(k.pos)) || !!(T.resepsionis && dekat(T.resepsionis.pos)) || (T.sofa || []).some(s => dekat(s.pos)); }
 function rutekanUlang(){
+  // kursi pantri dibuat ulang (objek baru): pasangkan lagi ke pegawai yang sedang memakai / menuju kursi di posisi yang sama
+  for (const o of AGEN.values()){
+    if (o.kursiSantai && !KURSI.includes(o.kursiSantai)){ const baru = KURSI.find(k => !k.lebih && !k.pakai && jarakDatar(k.pos, o.kursiSantai.pos) < 0.1); o.kursiSantai = baru || null; if (baru) baru.pakai = 'santai:' + o.id; }
+    if (o.slot && !o.slot.meja && !o.slot.lebih && !KURSI.includes(o.slot)){ const baru = KURSI.find(k => !k.lebih && !k.pakai && jarakDatar(k.pos, o.slot.pos) < 0.1); if (baru){ baru.pakai = o.id; o.slot = baru; } } }
   for (const o of semuaOrang()){ if (!o.s.g.visible || o.luncur) continue; const p = o.s.g.position;
-    if (o.jalur.length){ let ke = o.jalur[o.jalur.length - 1]; const [ki, kj] = selDari(ke); if (GRID.blok[kj*GRID.nx + ki] === 1) ke = titikLapang(ke, 1); o.jalur = cariJalur(p, ke); continue; }
-    const [i, j] = selDari(p); if (GRID.blok[j*GRID.nx + i] === 1 && !(o.tipe === 'tamu' && o.kursi)){ const q = titikLapang(p, 2); p.x = q.x; p.z = q.z; p.y = tinggi(q.x, q.z); } } }
+    if (o.jalur.length){ let ke = o.jalur[o.jalur.length - 1]; const [ki, kj] = selDari(ke); if (GRID.blok[kj*GRID.nx + ki] === 1 && !diTempatDuduk(ke)) ke = titikLapang(ke, 1); o.jalur = cariJalur(p, ke); continue; }
+    const [i, j] = selDari(p); if (GRID.blok[j*GRID.nx + i] === 1 && !diTempatDuduk(p) && !(o.tipe === 'tamu' && o.kursi)){ const q = titikLapang(p, 2); p.x = q.x; p.z = q.z; p.y = tinggi(q.x, q.z); } } }
 function panggilResepsionis(){ // tamu / kurir tiba di meja depan: resepsionis melambai dari kursinya
   const R = NPC.find(x => x.tipe === 'resepsionis'), T = KANTOR.titikNPC; if (!R || R.jalur.length || R.luncur || !T.resepsionis) return;
   if (jarakDatar(R.s.g.position, T.resepsionis.pos) > 0.4) return; R.mintaSapa = true; R.tunggu = 0; R.lanjut = null; R.animPaksa = null; }
@@ -3677,7 +3999,7 @@ const TAG_STATUS = {kerja: 'Kerja', tunggu: 'Nunggu', serah: 'Diserahkan', tanya
 function kalimatGelembung(a, pct, o){
   const t = ringkasTugas(a), st = statusTampil(a, o);
   if (st === 'tanya'){ const x = TANYA.per.get(o.id), q = String(x.teks || '').replace(/\s+/g, ' ').split(' ').slice(0, 7).join(' ');
-    return x.master ? 'Ada keputusan yang perlu kamu jawab di Chat Master' : x.jenis === 'izin' ? 'Butuh izinmu di sesinya, cek ya' : `Ada pertanyaan buatmu: ${q}${q ? '…' : ''}`; }
+    return x.master ? 'Ada keputusan yang perlu kamu jawab di Chat Master' : x.jenis === 'dialog' ? `Butuh jawabanmu di sesiku: ${q}${q ? '…' : ''}` : x.jenis === 'izin' ? 'Butuh izinmu di sesinya, cek ya' : `Ada pertanyaan buatmu: ${q}${q ? '…' : ''}`; }
   if (st === 'serah') return `Beres, diserahkan ke ${namaInduk(a)}`;
   if (a.master === 'aktif' && st === 'tunggu') return 'Siap menerima perintah berikutnya';
   const rk = RINGKAS.data[a.id]; if (rk && rk.status === a.status && rk.teks) return rk.teks;   // ringkasan Haiku (status sama dengan saat dibuat)
@@ -3722,11 +4044,11 @@ setInterval(cekKabar, 2500);
 const TANYA = {per: new Map(), sudah: new Set()};
 function cekTanya(){
   const peta = new Map();
-  for (const x of PERLU.item){ if (PERLU.tutup.has(kunciPerlu(x))) continue; const o = cariLead(x.nama); if (!o || !o.data || peranTampil(o.data) === 'Fork' || o.data.master) continue; peta.set(o.id, x); }
+  for (const x of PERLU.item){ if (PERLU.tutup.has(kunciPerlu(x))) continue; const o = cariLead(x.nama); if (!o || !o.data || (peranTampil(o.data) === 'Fork' && x.jenis !== 'dialog') || o.data.master) continue; peta.set(o.id, x); }
   hitungTanyaAktif(); const m = leadMaster(); if (m && MCHAT.tanyaAktif != null) peta.set(m.id, {nama: 'CEO', jenis: 'tanya', w: MCHAT.tanyaAktif, master: true});
   for (const [id, x] of peta){ const k = id + '|' + (x.w || 0) + '|' + x.jenis; if (TANYA.sudah.has(k)) continue; TANYA.sudah.add(k);
     const o = AGEN.get(id), nm = x.master ? 'CEO (Chat Master)' : o ? o.data.deskripsi : x.nama;
-    notif('seru', x.jenis === 'izin' ? `${nm} butuh izinmu` : `${nm} bertanya`, x.master ? 'ada keputusan yang harus segera kamu jawab' : (x.jenis === 'izin' ? 'buka sesinya untuk memberi izin' : String(x.teks || 'segera jawab ya').slice(0, 70)), true); }
+    notif('seru', x.jenis === 'dialog' ? `${nm} butuh jawabanmu` : x.jenis === 'izin' ? `${nm} butuh izinmu` : `${nm} bertanya`, x.master ? 'ada keputusan yang harus segera kamu jawab' : x.jenis === 'dialog' ? `${String(x.teks || 'ada dialog').slice(0, 70)} - klik Buka sesi di kartu Butuh jawabanmu` : (x.jenis === 'izin' ? 'buka sesinya untuk memberi izin' : String(x.teks || 'segera jawab ya').slice(0, 70)), true); }
   const lama = [...TANYA.per.keys()].sort().join(), baru = [...peta.keys()].sort().join(); TANYA.per = peta;
   if (lama !== baru) for (const o of AGEN.values()) if (o.data && o.div) tulisLabel(o);
 }
@@ -3756,9 +4078,11 @@ function santaiTik(){
     if (!bolehSantai(o.data)){
       o.santaiMulai = 0;
       if (o.santai && !sedangLapor(o)){ o.santai = false; SANTAI.tujuan.delete(o.id); lepasKursiSantai(o); o.animPaksa = null; o.tunggu = 0; o.lanjut = null; o.yawPaksa = null; kirim(o, o.slot.pos.clone()); }   // panggilan baru: kembali ke meja
+      else if (!o.santai && !sedangLapor(o) && !o.jalur.length && o.tunggu <= 0 && o.s.g.position.distanceTo(o.slot.pos) > 0.7) kirim(o, o.slot.pos.clone());   // tertinggal jauh dari meja (mis. denah dibangun ulang): kembali
       continue; }
     if (sedangLapor(o) || o.jalur.length || o.tunggu > 0) continue;
-    if (!o.santai){ if (o.s.g.position.distanceTo(o.slot.pos) > 0.7) continue; if (!o.santaiMulai) o.santaiMulai = t; if (t - o.santaiMulai < 4000) continue; }   // duduk sebentar di meja dulu
+    if (!o.santai){ if (o.s.g.position.distanceTo(o.slot.pos) > 0.7){ o.santaiMulai = 0; kirim(o, o.slot.pos.clone()); continue; }   // diam jauh dari meja tanpa sedang jalan-jalan (mis. sesudah denah dibangun ulang): kembali ke meja
+      if (!o.santaiMulai) o.santaiMulai = t; if (t - o.santaiMulai < 4000) continue; }   // duduk sebentar di meja dulu
     o.santai = true; jalanSantai(o);
   }
 }
@@ -4092,8 +4416,7 @@ function tulisTombolWaktu(){ const j = SUASANA.jam, hh = Math.floor(j), mm = Mat
   $('bWaktu').textContent = modeWaktu === 'nyata' ? `${namaJam(j)} ${jj}` : modeWaktu === 'cepat' ? `Cepat ${jj}` : `${NAMA_WAKTU[modeWaktu]} ${jj}`;
   $('bWaktu').classList.toggle('on', modeWaktu !== 'nyata');
   $('bWaktu').title = `Waktu kantor: ${modeWaktu === 'nyata' ? 'NYATA (jam komputer)' : modeWaktu === 'cepat' ? 'CEPAT (1 menit = 1 jam)' : 'dikunci ' + NAMA_WAKTU[modeWaktu]}. Klik: Nyata -> Cepat -> Pagi -> Siang -> Senja -> Malam.`;
-  $('bMusim').textContent = NAMA_MUSIM[SUASANA.musim];
-  const d = new Date(), h = $('hud'); if (h){ if (UI_SIAP) tulisHUD(hh, mm); h.title = `${NAMA_MUSIM[SUASANA.musim]} - ${NAMA_HARI[d.getDay()]} ${d.getDate()} - ${jj}`; } }   // isi HUD: tulisHUD (UI PACK)
+  const d = new Date(), h = $('hud'); if (h){ if (UI_SIAP) tulisHUD(hh, mm); h.title = `${NAMA_CUACA[CUACA.jenis]} - ${NAMA_HARI[d.getDay()]} ${d.getDate()} - ${jj}`; } }   // isi HUD: tulisHUD (UI PACK)
 // ikon musim (SVG pixel 8x8): tunas, matahari, daun, salju
 const IKON_MUSIM = {
   semi: '<svg class="ikon" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="#f4d35e"/><rect x="3" y="2" width="2" height="5" fill="#3e8f3a"/><rect x="1" y="3" width="2" height="2" fill="#4faa48"/><rect x="5" y="2" width="2" height="2" fill="#4faa48"/><rect x="3" y="1" width="2" height="1" fill="#f5a7c8"/></svg>',
@@ -4103,11 +4426,8 @@ const IKON_MUSIM = {
 };
 
 $('bWaktu').onclick = () => { modeWaktu = MODE_WAKTU[(MODE_WAKTU.indexOf(modeWaktu) + 1) % MODE_WAKTU.length]; try { localStorage.setItem('kantorWaktu', modeWaktu); } catch (e) {} tulisTombolWaktu(); };
-$('bSuara').onclick = () => { SUARA.aktif = !SUARA.aktif && mulaiSuara(); if (!SUARA.aktif && SUARA.ctx) SUARA.ctx.suspend();
-  $('bSuara').textContent = 'Suara: ' + (SUARA.aktif ? 'Nyala' : 'Mati'); $('bSuara').classList.toggle('on', SUARA.aktif); };
-{ let m = null; try { m = localStorage.getItem('kantorMusim'); } catch (e) {} const h = /musim=(\w+)/.exec(location.hash); if (h) m = h[1];
-  if (m && PALET[m]) terapkanMusim(m); else if (SUASANA.musim !== musimDariTanggal()) terapkanMusim(musimDariTanggal()); }
-$('bMusim').onclick = () => { const ms = Object.keys(PALET); terapkanMusim(ms[(ms.indexOf(SUASANA.musim) + 1) % ms.length]); try { localStorage.setItem('kantorMusim', SUASANA.musim); } catch (e) {} tulisTombolWaktu(); PETA.dasar = null; };
+// kantor: tombol Suara (k_suara.js) dan Cuaca/Gedung (k_cuaca.js) diatur di modulnya sendiri; musim mengikuti cuaca
+terapkanMusim(MUSIM_CUACA[CUACA.jenis]);
 // ═════ STATIC BATCHING: gabung mesh dunia yg diam jadi sedikit draw call ═════
 // Mesh dianggap diam kalau transform & geometrinya tak berubah saat semua HIDUP dijalankan di beberapa waktu berbeda.
 // Yang ditandai userData.dinamis (properti stasiun yg dianimasikan pose(), partikel, dll.) tak pernah digabung.
@@ -4259,11 +4579,13 @@ const IKON_UI = {
   mapCentang: svgUI(`<path d="M3.5 6.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 19 19.5H5a1.5 1.5 0 0 1-1.5-1.5z" fill="#ffe68f" ${GRS}/><path d="M8.5 13.2l2.4 2.4 4.8-4.8" fill="none" stroke="#4fa66b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`),
   tanya: svgUI(`<path d="M4.5 3.5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-2 3.5-2-3.5h-5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="#fff" ${GRS}/><path d="M9.6 7.8a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.5v.3" fill="none" stroke="#3b7ddd" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="14" r="1.1" fill="#3b7ddd"/>`),
   seru: svgUI(`<circle cx="12" cy="12" r="9" fill="#e0503e" ${GRS}/><path d="M12 7v6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.4" fill="#fff"/>`),
+  awan: svgUI(`<circle cx="15.5" cy="8" r="3.4" fill="#ffd34d" ${GRS}/><path d="M6.5 18.5h10a3.5 3.5 0 0 0 .3-7 4.6 4.6 0 0 0-8.8-.6A3.8 3.8 0 0 0 6.5 18.5z" fill="#fff" ${GRS}/><path d="M8.5 21l-.6 1.2M12.2 21l-.6 1.2M15.9 21l-.6 1.2" stroke="#3b7ddd" stroke-width="1.5" stroke-linecap="round"/>`),
+  menara: svgUI(`<path d="M8 21V6.5l4-3 4 3V21z" fill="#dfe8f8" ${GRS}/><path d="M3.5 21v-8.5h4.5M16 21V10h4.5v11" fill="#bfe0f4" ${GRS}/><path d="M2.5 21h19" ${GRS}/><g stroke="#3b7ddd" stroke-width="1.3" stroke-linecap="round"><path d="M10.2 9v9.5M13.8 9v9.5"/></g>`),
   tas: svgUI(`<rect x="3" y="7.5" width="18" height="12" rx="2" fill="#c99a5e" ${GRS}/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2" fill="none" ${GRS}/><path d="M3 12.5h18" ${GRS}/><rect x="10.5" y="11" width="3" height="3" rx=".6" fill="#ffe68f" ${GRS}/>`),
 };
 const uriSvg = s => `url("data:image/svg+xml,${encodeURIComponent(s.includes('xmlns') ? s : s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}")`;
 // ikon dock per tombol (lewat ::before, jadi textContent tombol yang diubah kode lain tidak menghapusnya) + logo gedung di bilah judul
-const HOTBAR = {bMaster: 'amplop', bReset: 'gedung', bLabel: 'balon', bDemo: 'layar', bWaktu: 'jam', bMusim: 'kalender', bSuara: 'speaker', bHemat: 'monitor'};
+const HOTBAR = {bMaster: 'amplop', bReset: 'gedung', bLabel: 'balon', bDemo: 'layar', bWaktu: 'jam', bCuaca: 'awan', bGedung: 'menara', bSuara: 'speaker', bHemat: 'monitor'};
 (() => {
   let css = `:root{--ikon-gedung:${uriSvg(IKON_UI.gedung)}}\n#kontrol #bMaster::before{background-image:${uriSvg(IKON_UI.amplop.replace('fill="#fff"', 'fill="#ffffff"'))}}\n`;
   for (const [id, ik] of Object.entries(HOTBAR)) css += `#kontrol #${id}::before{background-image:${uriSvg(IKON_UI[ik])}}\n`;
@@ -4275,7 +4597,7 @@ function tulisHUD(hh, mm){
   const h = $('hud'); if (!h) return; const d = new Date(), ag = semuaAgen();
   const kerja = ag.filter(a => a.status === 'jalan').length, tunggu = ag.filter(a => a.status === 'menunggu').length;
   h.innerHTML = `<span class="hkal"><b>${BULAN_PENDEK[d.getMonth()]}</b><i>${d.getDate()}</i><span>${NAMA_HARI[d.getDay()]}</span></span>`
-    + `<span class="hjam"><em>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}<small>${hh < 12 ? 'AM' : 'PM'}</small></em><span class="hket">${namaJam(SUASANA.jam)} · ${NAMA_MUSIM[SUASANA.musim]}</span>`
+    + `<span class="hjam"><em>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}<small>${hh < 12 ? 'AM' : 'PM'}</small></em><span class="hket">${namaJam(SUASANA.jam)} · ${NAMA_CUACA[CUACA.jenis]}</span>`
     + `<span class="hst"><u>${kerja} kerja</u><u class="t">${tunggu} menunggu</u></span></span>`;
 }
 // ── notifikasi kartu ala email (kanan atas, di bawah HUD): pegawai mulai kerja, selesai, menunggu jawaban; pesan baru dari CEO ──

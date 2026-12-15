@@ -1008,8 +1008,16 @@ def registry_hidup():
         nama = d.get('name')
         if not isinstance(nama, str) or not nama.strip() or not proses_hidup(d.get('pid'), d.get('procStart')):
             continue
+        host = d.get('hostSessionId')
         out.append({'sid': str(d.get('sessionId') or ''), 'nama': nama.strip()[:80],
                     'status': 'sibuk' if d.get('status') == 'busy' else 'siap', 'update': (d.get('updatedAt') or 0) / 1000,
+                    # dialog terbuka di sesi itu (AskUserQuestion, izin alat, elicitation MCP...): CLI menulis status
+                    # 'waiting' + waitingFor saat dialog muncul, lalu 'busy' begitu dijawab (lihat DIALOG MENUNGGU)
+                    'tunggu': (str(d.get('waitingFor') or 'dialog open')[:40]) if d.get('status') == 'waiting' else None,
+                    'tunggu_sejak': (d.get('statusUpdatedAt') or d.get('updatedAt') or 0) / 1000,
+                    # id sesi di Claude Desktop (bisa beda dari sessionId transkrip, mis. sesudah resume)
+                    'host': host if isinstance(host, str) and RE_HOST.match(host) else None,
+                    'desktop': d.get('entrypoint') == 'claude-desktop',
                     'master': bool(d.get('cwd')) and os.path.normcase(os.path.normpath(d['cwd'])) == os.path.normcase(MASTER_DIR),
                     'kurir': bool(d.get('cwd')) and proses_pembantu(d['cwd'])})   # kurir kilat, ringkasan Haiku, saran, ping: bukan sesi kerja
     _sesi_tujuan['waktu'], _sesi_tujuan['data'] = time.time(), out
@@ -1027,6 +1035,7 @@ BANGUN_TUNGGU = 60
 _bangun = {}  # sid -> {'nama', 'mulai', 'status': 'membangunkan' | 'hidup' | 'gagal', 'pesan'}
 _bangun_kunci = threading.Lock()
 RE_SID = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+RE_HOST = re.compile(r'^local_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
 
 
 def sesi_bisa_bangun():
@@ -1043,8 +1052,10 @@ def sesi_bisa_bangun():
     return {a['id'][5:]: a['deskripsi'] for a in terbaru.values()}
 
 
-def _buka_desktop(sid):
-    url = 'claude://claude.ai/epitaxy/local_' + sid  # sid sudah lolos RE_SID: tidak ada karakter lain yang bisa disisipkan
+def _buka_desktop(sid, host=None):
+    # host = hostSessionId registry (sesi HIDUP; bisa beda dari sessionId transkrip), kalau tidak ada: local_<sid>
+    host = host if isinstance(host, str) and RE_HOST.match(host) else 'local_' + sid
+    url = 'claude://claude.ai/epitaxy/' + host  # sid/host sudah lolos RE_SID/RE_HOST: tidak ada karakter lain yang bisa disisipkan
     if hasattr(os, 'startfile'):
         os.startfile(url)  # Windows: handler protokol claude:// (aplikasi Claude Desktop)
     else:
@@ -1083,6 +1094,30 @@ def bangun_sesi(sid):
         return 500, {'error': str(e)}
     threading.Thread(target=_pantau_bangun, args=(sid,), daemon=True).start()
     return 200, {'ok': True, 'nama': boleh[sid]}
+
+
+_buka = {}  # sid -> waktu terakhir dibuka (tombol "Buka sesi" kartu dialog)
+BUKA_JEDA = 3
+
+
+def buka_sesi(sid):
+    # tombol "Buka sesi" di kartu "Butuh jawabanmu": pindahkan Claude Desktop ke sesi HIDUP itu (claude:// sama dengan
+    # Bangunin, tapi pakai hostSessionId registry). Hanya sesi kerja yang hidup (bukan Chat Master/kurir). Tidak menjawab
+    # apa pun: dialognya tetap dijawab user di sesi itu.
+    if not isinstance(sid, str) or not RE_SID.match(sid):
+        return 400, {'error': 'id sesi tidak valid'}
+    _sesi_tujuan['waktu'] = 0
+    x = next((x for x in registry_hidup() if x['sid'] == sid and not x['master'] and not x['kurir']), None)
+    if not x:
+        return 409, {'error': 'sesi tidak hidup, atau Chat Master/kurir'}
+    if time.time() - _buka.get(sid, 0) < BUKA_JEDA:
+        return 429, {'error': 'baru saja dibuka'}
+    _buka[sid] = time.time()
+    try:
+        _buka_desktop(sid, x.get('host'))
+    except Exception as e:
+        return 500, {'error': f'gagal membuka Claude Desktop: {e}'}
+    return 200, {'ok': True, 'nama': x['nama']}
 
 
 def api_bangun():
@@ -1205,12 +1240,93 @@ def cuplik_tanya(t):
     return x if len(x) <= 240 else x[:239] + '…'
 
 
+# ── DIALOG MENUNGGU: sesi yang SEDANG membuka dialog untuk user (AskUserQuestion, izin alat, rencana, elicitation MCP).
+# Sinyal utama = registry Claude Code (<CLAUDE_DIR>/sessions/<pid>.json): status 'waiting' + waitingFor ditulis CLI saat
+# dialog muncul dan kembali 'busy' begitu dijawab (uji 14-11: registry berganti 16 md sebelum tool_result tertulis).
+# Isi pertanyaan + pilihan dibaca dari ekor transkrip: tool_use terakhir yang belum punya tool_result. Panel HANYA memberi
+# tahu dan membuka sesinya (POST /api/sesi/buka); jawaban tetap diberikan user di sesi itu (aturan izin).
+DIALOG_EKOR = 1024 * 1024
+_dialog = {}  # path -> (ukuran, tool_use tertunda terakhir | None)
+TUNGGU_LABEL = {'input needed': 'Permintaan input dari alat/MCP', 'dialog open': 'Ada dialog terbuka di sesi itu',
+                'sandbox request': 'Perintah sandbox minta akses jaringan', 'worker request': 'Permintaan dari pekerja latar',
+                'goal proposal': 'Usulan tujuan menunggu persetujuan'}
+
+
+def dialog_tertunda(path):
+    try:
+        ukuran = os.path.getsize(path)
+    except OSError:
+        return None
+    c = _dialog.get(path)
+    if c and c[0] == ukuran:
+        return c[1]
+    with open(path, 'rb') as f:
+        f.seek(max(0, ukuran - DIALOG_EKOR))
+        data = f.read()
+    tertunda = {}
+    for b in data.split(b'\n'):
+        if b'"tool_' not in b:
+            continue
+        try:
+            j = json.loads(b)
+        except Exception:
+            continue
+        if j.get('isSidechain') or j.get('type') not in ('assistant', 'user'):
+            continue  # 'api-request-blob' dsb. berisi salinan riwayat, bukan kejadian baru
+        isi = (j.get('message') or {}).get('content')
+        if not isinstance(isi, list):
+            continue
+        for x in isi:
+            if not isinstance(x, dict):
+                continue
+            if x.get('type') == 'tool_use' and j['type'] == 'assistant' and x.get('id'):
+                tertunda[x['id']] = {'nama': str(x.get('name') or ''), 'input': x.get('input'),
+                                     'w': ts(j['timestamp']) if j.get('timestamp') else None}
+            elif x.get('type') == 'tool_result':
+                tertunda.pop(x.get('tool_use_id'), None)
+    xs = list(tertunda.values())
+    hasil = next((x for x in reversed(xs) if x['nama'] == 'AskUserQuestion'), xs[-1] if xs else None)
+    _dialog[path] = (ukuran, hasil)
+    return hasil
+
+
+def isi_dialog(x, path):
+    # {'teks', 'alat', 'pertanyaan': [{'q', 'judul', 'pilihan': [..], 'multi'}]} untuk kartu "Butuh jawabanmu"
+    d = None
+    try:
+        d = dialog_tertunda(path) if path else None
+    except Exception:
+        d = None
+    if d and d['w'] and x['tunggu_sejak'] and d['w'] < x['tunggu_sejak'] - 900:
+        d = None  # tool_use yatim lama (giliran terputus), bukan dialog yang sedang terbuka
+    if not d:
+        return {'teks': TUNGGU_LABEL.get(x['tunggu'], x['tunggu']), 'alat': '', 'pertanyaan': []}
+    inp = d['input'] if isinstance(d['input'], dict) else {}
+    if d['nama'] == 'AskUserQuestion':
+        qs = []
+        for q in (inp.get('questions') or [])[:4]:
+            if not isinstance(q, dict):
+                continue
+            qs.append({'q': ' '.join(str(q.get('question') or '').split())[:400], 'judul': str(q.get('header') or '')[:30],
+                       'multi': bool(q.get('multiSelect')),
+                       'pilihan': [str(o.get('label') or '')[:60] for o in (q.get('options') or [])[:6] if isinstance(o, dict)]})
+        return {'teks': qs[0]['q'] if qs else 'Ada pertanyaan untukmu', 'alat': 'AskUserQuestion', 'pertanyaan': qs}
+    if d['nama'] == 'ExitPlanMode':
+        return {'teks': 'Rencana menunggu persetujuanmu', 'alat': 'ExitPlanMode', 'pertanyaan': []}
+    det = ringkas_input(d['nama'], inp)
+    return {'teks': f"Izin alat {nama_tool(d['nama'])}{': ' + det if det else ''}", 'alat': d['nama'], 'pertanyaan': []}
+
+
 def api_perlu():
     out, sekarang = [], time.time()
     for x in registry_hidup():
         if x['master'] or x['kurir'] or not re.match(r'^[0-9a-f-]{36}$', x['sid']):
             continue
         xs = glob.glob(os.path.join(AKAR, '*', x['sid'] + '.jsonl'))
+        if x['tunggu']:  # dialog SEDANG terbuka (pasti, dari registry) -> kartu "Butuh jawabanmu" + tombol Buka sesi
+            out.append({'nama': x['nama'], 'jenis': 'dialog', 'w': x['tunggu_sejak'], 'sid': x['sid'], 'tunggu': x['tunggu'],
+                        'buka': bool(x['host'] or x['desktop']), **isi_dialog(x, xs[0] if xs else None)})
+            continue
         if not xs:
             continue
         try:
@@ -1226,7 +1342,7 @@ def api_perlu():
             out.append({'nama': x['nama'], 'jenis': 'izin', 'w': a['w'],
                         'teks': f"alat {', '.join(a['nama'][-2:])} belum selesai sejak {int((sekarang - a['w']) // 60)} mnt - "
                                 'mungkin menunggu izin di sesi itu'})
-    out.sort(key=lambda y: -(y['w'] or 0))
+    out.sort(key=lambda y: (y['jenis'] != 'dialog', -(y['w'] or 0)))  # dialog pasti di atas
     return out
 
 
@@ -1964,6 +2080,9 @@ class H(BaseHTTPRequestHandler):
             self.kirim(200, 'application/json', json.dumps(api_ringkas()))
         elif jalur == '/api/sesi/bangun':  # buka lagi sesi yang mati di Claude Desktop (lihat BANGUNIN)
             kode, d = bangun_sesi(body.get('id'))
+            self.kirim(kode, 'application/json', json.dumps(d))
+        elif jalur == '/api/sesi/buka':  # buka sesi HIDUP di Claude Desktop (kartu "Butuh jawabanmu")
+            kode, d = buka_sesi(body.get('id'))
             self.kirim(kode, 'application/json', json.dumps(d))
         elif jalur in ('/api/master/ulang', '/api/master/baru'):
             MASTER.henti(lupakan=jalur.endswith('baru'))

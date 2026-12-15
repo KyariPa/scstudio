@@ -455,6 +455,21 @@ body.ukurPanel{user-select:none}
 .msc.mati{opacity:.75;border-style:dashed}.msc.mati.proses{opacity:.55}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+/* ═════ Butuh jawabanmu: dialog yang SEDANG terbuka di sesi lain (registry 'waiting'), tombol Buka sesi ═════ */
+#perlu .pit.pit-dialog{border-left:3px solid #d8403a;background:rgba(216,64,58,.08)}
+#perlu .pit.pit-dialog:hover{background:rgba(216,64,58,.14)}
+#perlu .jn.jn-dialog{background:#d8403a;color:#fff}
+#perlu .pit.pit-dialog .isi .q{-webkit-line-clamp:4;color:var(--teks1,#2a2016);font-weight:600}
+#perlu .pit .psub{display:block;font-size:10.5px;color:var(--teks3);margin-top:3px}
+#perlu .pit .popsi{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#perlu .pit .popsi span{font-size:10.5px;line-height:1.5;padding:0 7px;border-radius:9px;background:rgba(255,255,255,.8);border:1px solid rgba(120,80,40,.28);color:#4a2e0a}
+#perlu .pit .pbaw{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+#perlu .pit .pbuka{font:700 11.5px/1 system-ui,sans-serif;padding:6px 11px;border-radius:6px;border:0;background:#d8403a;color:#fff;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+#perlu .pit .pbuka:hover{filter:brightness(1.08)}#perlu .pit .pbuka:disabled{opacity:.65;cursor:default}
+#perlu .pit .pket{font-size:10.5px;color:var(--teks3)}
+#perlu.ada-dialog .pkep .jml{background:#d8403a}
+</style>
 </head>
 <body>
 <div id="dunia"></div>
@@ -2236,17 +2251,42 @@ function gambarPerlu(){
   document.title = xs.length ? `(${xs.length}) ${PERLU.judul}` : PERLU.judul;
   if (!xs.length) return;
   el.querySelector('.jml').textContent = xs.length;
-  el.querySelector('.pdaf').innerHTML = xs.map(x => `<div class="pit" data-nama="${esc(x.nama)}" title="${esc(x.nama)}: ${esc(x.teks)}&#10;(klik untuk membuka sesinya di Chat Master)">
+  const nDlg = xs.filter(x => x.jenis === 'dialog').length; el.classList.toggle('ada-dialog', nDlg > 0);
+  el.querySelector('.pkep>span:nth-child(2)').textContent = nDlg ? 'Butuh jawabanmu' : 'Perlu jawabanmu';
+  if (nDlg) document.title = `(${xs.length}) Butuh jawabanmu - ${PERLU.judul}`;
+  el.querySelector('.pdaf').innerHTML = xs.map(x => x.jenis === 'dialog' ? pitDialog(x) : `<div class="pit" data-nama="${esc(x.nama)}" title="${esc(x.nama)}: ${esc(x.teks)}&#10;(klik untuk membuka sesinya di Chat Master)">
     <span class="jn jn-${x.jenis}">${x.jenis === 'izin' ? 'izin?' : 'tanya'}</span>
     <span class="isi"><b>${esc(x.nama)}</b> <span class="w">${x.w ? jamChat(x.w) : ''}</span><span class="q">${esc(x.teks)}</span></span>
     <button class="x" data-k="${esc(kunciPerlu(x))}" title="Sembunyikan sampai ada pertanyaan baru" aria-label="Sembunyikan">${IK.tutup}</button></div>`).join('');
 }
+// Kartu dialog: pertanyaan + pilihan dibaca server dari transkrip (AskUserQuestion) / nama alat (izin). TIDAK ada tombol
+// jawab: dialog dijawab user di sesinya; "Buka sesi" memindahkan Claude Desktop ke sesi itu (POST /api/sesi/buka).
+function pitDialog(x){
+  const qs = x.pertanyaan || [], q0 = qs[0], lain = qs.length > 1 ? ` (+${qs.length - 1} pertanyaan lagi)` : '';
+  const ops = q0 && q0.pilihan && q0.pilihan.length ? `<span class="popsi">${q0.pilihan.map(p => `<span>${esc(p)}</span>`).join('')}</span>` : '';
+  const sub = q0 && q0.judul ? `${q0.judul}${q0.multi ? ' · boleh pilih lebih dari satu' : ''}${lain}` : (x.alat && x.alat !== 'AskUserQuestion' ? 'izin alat' : '');
+  return `<div class="pit pit-dialog" data-nama="${esc(x.nama)}" title="${esc(x.nama)}: ${esc(x.teks)}&#10;(jawab di sesi itu; klik kartu = lihat riwayatnya di Chat Master)">
+    <span class="jn jn-dialog">dialog</span>
+    <span class="isi"><b>${esc(x.nama)}</b> <span class="w">${x.w ? jamChat(x.w) : ''}</span><span class="q">${esc(x.teks)}</span>
+      ${sub ? `<span class="psub">${esc(sub)}</span>` : ''}${ops}
+      <span class="pbaw">${x.buka ? `<button type="button" class="pbuka" data-sid="${esc(x.sid)}" title="Pindahkan Claude Desktop ke sesi ${esc(x.nama)}">Buka sesi</button>` : ''}<span class="pket">jawab di sesi itu</span></span></span>
+    <button class="x" data-k="${esc(kunciPerlu(x))}" title="Sembunyikan sampai ada pertanyaan baru" aria-label="Sembunyikan">${IK.tutup}</button></div>`;
+}
+PERLU.dlg = new Set();
 async function ambilPerlu(){
   try { const r = await fetch('/api/master/perlu', {cache:'no-store'}); if (r.ok){ PERLU.item = (await r.json()).item || [];
+    const dlg = PERLU.item.filter(x => x.jenis === 'dialog').map(kunciPerlu);
+    if (dlg.some(k => !PERLU.dlg.has(k) && !PERLU.tutup.has(k))) PERLU.ciut = false;   // dialog baru: buka lipatan supaya tidak kelewatan
+    PERLU.dlg = new Set(dlg);
     const ada = new Set(PERLU.item.map(kunciPerlu)); PERLU.tutup = new Set([...PERLU.tutup].filter(k => ada.has(k)));  // buang kunci basi
     gambarPerlu(); } } catch (e) {}
 }
 $('perlu').addEventListener('click', async e => {
+  const bk = e.target.closest('.pbuka');
+  if (bk){ bk.disabled = true;
+    try { await postMaster('/api/sesi/buka', {id: bk.dataset.sid}); bk.textContent = 'Dibuka di Desktop'; }
+    catch (er){ bk.disabled = false; alert('Gagal membuka sesi: ' + er.message); }
+    return; }
   const x = e.target.closest('.x');
   if (x){ PERLU.tutup.add(x.dataset.k); try { localStorage.setItem('desaPerluTutup', JSON.stringify([...PERLU.tutup])); } catch (e2) {} gambarPerlu(); return; }
   if (e.target.closest('.pkep')){ PERLU.ciut = !PERLU.ciut; try { localStorage.setItem('desaPerluCiut', PERLU.ciut ? '1' : ''); } catch (e2) {} gambarPerlu(); return; }
@@ -2256,7 +2296,7 @@ $('perlu').addEventListener('click', async e => {
   MCHAT.tujuan = it.dataset.nama; MCHAT.lihat = 'riwayat'; MCHAT.riw = null;
   gambarSesi(); gambarChat(true); gambarSaran(); ambilRiwayat();
 });
-setInterval(ambilPerlu, 8000);
+setInterval(ambilPerlu, 5000);   // dialog muncul/hilang dalam ~5-10 dtk
 
 $('mSaran').addEventListener('click', e => {
   if (e.target.closest('.msr-ai')){ MCHAT.aiNyala = !MCHAT.aiNyala; try { localStorage.setItem('desaSaranAI', MCHAT.aiNyala ? '1' : '0'); } catch (e2) {} gambarSaran(); return; }
